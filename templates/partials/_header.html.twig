@@ -1,0 +1,111 @@
+{% import "partials/_macros.html.twig" as macros %}
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="{{ path('app_home') }}">
+            CANNES<span style="color:var(--brand-gold);">.</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-center">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ path('app_planning') }}">{{ 'Planning'|trans }}</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ path('chatbot_index') }}">Chatbot</a>
+                </li>
+                {% if is_granted('ROLE_HEBERGEUR') or is_granted('ROLE_STAFF_HEBERGEUR') %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('app_hebergement_index') }}">{{ 'Hébergement'|trans }}</a>
+                    </li>
+                {% endif %}
+                {% if is_granted('ROLE_STAFF') %}
+                    {% if is_granted('ROLE_STAFF_VIP') %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('app_user_index') }}">Equipe</a>
+                        </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('app_action_index') }}">Actions</a>
+                    </li>
+                {% endif %}
+
+
+                {% if app.user %}
+                    {% if is_granted('ROLE_STAFF') %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                {{ 'Interne'|trans }}
+                            </a>
+                            <ul class="dropdown-menu" style="background: rgba(0,0,0,0.9); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1);">
+                                <li class="dropdown-header text-white-50 text-uppercase" style="font-size: 0.7rem; letter-spacing: 1px;">{{ 'Configuration'|trans }}</li>
+                                <li><a class="dropdown-item text-white" href="{{ path('app_interne_index') }}"><i class="bi bi-gear me-2"></i>{{ 'Paramètres du festival'|trans }}</a></li>
+                                <li><hr class="dropdown-divider bg-light opacity-25"></li>
+                                <li class="dropdown-header text-white-50 text-uppercase" style="font-size: 0.7rem; letter-spacing: 1px;">{{ 'Programmation'|trans }}</li>
+                                <li><a class="dropdown-item text-white" href="{{ path('app_film_index') }}"><i class="bi bi-film me-2"></i>{{ 'Films'|trans }}</a></li>
+                                <li><a class="dropdown-item text-white" href="{{ path('app_selection_index') }}"><i class="bi bi-collection me-2"></i>{{ 'Sélections'|trans }}</a></li>
+                                <li><a class="dropdown-item text-white" href="{{ path('app_seance_index') }}"><i class="bi bi-calendar-event me-2"></i>{{ 'Séances'|trans }}</a></li>
+                                <li><a class="dropdown-item text-white" href="{{ path('app_projection_index') }}"><i class="bi bi-projector me-2"></i>{{ 'Projections'|trans }}</a></li>
+                                <li><a class="dropdown-item text-white" href="{{ path('app_jury_index') }}"><i class="bi bi-people me-2"></i>{{ 'Jurys'|trans }}</a></li>
+                                <li><a class="dropdown-item text-white" href="{{ path('app_salle_index') }}"><i class="bi bi-door-open me-2"></i>{{ 'Salles'|trans }}</a></li>
+                                <li><hr class="dropdown-divider bg-light opacity-25"></li>
+                                <li class="dropdown-header text-white-50 text-uppercase" style="font-size: 0.7rem; letter-spacing: 1px;">{{ 'Hébergement'|trans }}</li>
+                                <li><a class="dropdown-item text-white" href="{{ path('app_type_hebergement_index') }}"><i class="bi bi-house me-2"></i>{{ 'Types d\'hébergement'|trans }}</a></li>
+                                <li><a class="dropdown-item text-white" href="{{ path('app_service_index') }}"><i class="bi bi-gear me-2"></i>{{ 'Services'|trans }}</a></li>
+                                <li><hr class="dropdown-divider bg-light opacity-25"></li>
+                                <li class="dropdown-header text-white-50 text-uppercase" style="font-size: 0.7rem; letter-spacing: 1px;">{{ 'Configuration'|trans }}</li>
+                                <li><a class="dropdown-item text-white" href="{{ path('app_niveau_prise_en_charge_index') }}"><i class="bi bi-star me-2"></i>{{ 'Niveaux de prise en charge'|trans }}</a></li>
+                            </ul>
+                        </li>
+                    {% endif %}
+                {% endif %}
+
+
+                
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center gap-1" href="#" id="languageDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        {% set current_locale = app.request.locale %}
+                        {% if current_locale == 'fr' %}🇫🇷
+                        {% elseif current_locale == 'en' %}🇬🇧
+                        {% elseif current_locale == 'es' %}🇪🇸
+                        {% elseif current_locale == 'it' %}🇮🇹
+                        {% elseif current_locale == 'de' %}🇩🇪
+                        {% else %}🏳️{% endif %}
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="languageDropdown" style="background: rgba(0,0,0,0.9); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1);">
+                        <li><a class="dropdown-item text-white" href="{{ path('change_locale', {'locale': 'fr'}) }}" data-turbo="false">🇫🇷 Français</a></li>
+                        <li><a class="dropdown-item text-white" href="{{ path('change_locale', {'locale': 'en'}) }}" data-turbo="false">🇬🇧 English</a></li>
+                        <li><a class="dropdown-item text-white" href="{{ path('change_locale', {'locale': 'es'}) }}" data-turbo="false">🇪🇸 Español</a></li>
+                        <li><a class="dropdown-item text-white" href="{{ path('change_locale', {'locale': 'it'}) }}" data-turbo="false">🇮🇹 Italiano</a></li>
+                        <li><a class="dropdown-item text-white" href="{{ path('change_locale', {'locale': 'de'}) }}" data-turbo="false">🇩🇪 Deutsch</a></li>
+                    </ul>
+                </li>
+
+                {% if app.user %}
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('app_echange_index') }}">
+                            <i class="bi bi-envelope"></i>
+                        </a>
+                    </li>
+
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle p-0 d-flex align-items-center gap-2" href="#" id="profileDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            {{ macros.user_photo(app.user, 32) }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown" style="background: rgba(0,0,0,0.9); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1);">
+                            <li><a class="dropdown-item text-white" href="{{ path('app_profile_index') }}">Profil</a></li>
+                            <li><hr class="dropdown-divider bg-light opacity-25"></li>
+                            <li><a class="dropdown-item text-white" href="{{ path('app_logout') }}">{{ 'Déconnexion'|trans }}</a></li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('app_login') }}">{{ 'Connexion'|trans }}</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

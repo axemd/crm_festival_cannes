@@ -1,0 +1,6 @@
+<form method="post" action="{{ path('app_action_delete', {'id': action.id, 'from': from|default(null), 'contactId': contactId|default(null)}) }}" onsubmit="return confirm('Voulez-vous vraiment supprimer cette action ?');" class="d-inline">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ action.id) }}">
+    <button class="btn btn-outline-gold">
+        <i class="bi bi-trash me-2"></i> Supprimer
+    </button>
+</form>

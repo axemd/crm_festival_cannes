@@ -1,0 +1,152 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+
+# This file is the entry point to configure your own services.
+# Files in the packages/ subdirectory configure your dependencies.
+# See also https://symfony.com/doc/current/service_container/import.html
+
+# Put parameters here that don't need to change on each machine where the app is deployed
+# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
+parameters:
+    photos_directory: '%kernel.project_dir%/public/uploads/photos'
+    chatbot_embedding_server_url: '%env(default:chatbot_default_embedding_url:CHATBOT_EMBEDDING_URL)%'
+    chatbot_default_embedding_url: 'http://127.0.0.1:5776'
+    chatbot_intent_examples_path: '%kernel.project_dir%/config/chatbot/intent_examples.json'
+    chatbot_confidence_threshold: 0.45
+    chatbot_ambiguity_gap: 0.05
+    chatbot_semantic_top_k: 3
+    chatbot_gazetteer_sync_ttl_seconds: 300
+    chatbot_semantic_rule_boosts:
+        search_projection_by_timeslot: 0.08
+        search_projection_by_location: 0.08
+        search_projection_by_film: 0.08
+        get_current_projection: 0.08
+        get_next_projection: 0.08
+        count_projections: 0.08
+        orientation_help: 0.08
+        get_day_program: 0.08
+        help: 0.05
+
+services:
+    # default configuration for services in *this* file
+    _defaults:
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+        bind:
+            $photosDirectory: '%photos_directory%'
+
+    # makes classes in src/ available to be used as services
+    # this creates a service per class whose id is the fully-qualified class name
+    App\:
+        resource: '../src/'
+        exclude: '../src/{DependencyInjection,Entity,Migrations,Tests,Kernel.php}'
+
+    # add more service definitions when explicit configuration is needed
+    # please note that last definitions always *replace* previous ones
+
+    # ===== CHATBOT SERVICES =====
+
+    # Tag all intent handlers for auto-injection
+    App\Application\Chatbot\Handler\IntentHandlerInterface:
+        tags: ['chatbot.intent_handler']
+
+    # Similarity Calculator
+    App\Application\Chatbot\Service\SimilarityCalculator:
+        public: false
+
+    # Intent Scorer
+    App\Application\Chatbot\Service\IntentScorer:
+        arguments:
+            $similarityCalculator: '@App\Application\Chatbot\Service\SimilarityCalculator'
+
+    # Intent Detector
+    App\Application\Chatbot\Service\IntentDetector:
+        arguments:
+            $scorer: '@App\Application\Chatbot\Service\IntentScorer'
+            $semanticClassifier: '@App\Application\Chatbot\Service\SemanticIntentClassifier'
+            $logger: '@?logger'
+
+    # ===== SEMANTIC CLASSIFICATION SERVICES =====
+
+    # Embedding Client (HTTP bridge to Python embedding server)
+    App\Application\Chatbot\Service\EmbeddingClient:
+        arguments:
+            $embeddingServerUrl: '%chatbot_embedding_server_url%'
+            $logger: '@?logger'
+
+    # Entity Extraction Client (spaCy /extract endpoint)
+    App\Application\Chatbot\Service\EntityExtractionClient:
+        arguments:
+            $embeddingServerUrl: '%chatbot_embedding_server_url%'
+            $logger: '@?logger'
+
+    App\Application\Chatbot\Service\GazetteerSyncService:
+        arguments:
+            $cachePool: '@cache.app'
+            $syncTtlSeconds: '%chatbot_gazetteer_sync_ttl_seconds%'
+            $logger: '@?logger'
+
+    # Semantic Intent Classifier (nearest examples + top-K vote + rule boosts)
+    App\Application\Chatbot\Service\SemanticIntentClassifier:
+        arguments:
+            $embeddingClient: '@App\Application\Chatbot\Service\EmbeddingClient'
+            $examplesPath: '%chatbot_intent_examples_path%'
+            $confidenceThreshold: '%chatbot_confidence_threshold%'
+            $ambiguityGap: '%chatbot_ambiguity_gap%'
+            $topK: '%chatbot_semantic_top_k%'
+            $ruleBoosts: '%chatbot_semantic_rule_boosts%'
+            $logger: '@?logger'
+
+    # Parameter Extractor
+    App\Application\Chatbot\Service\ParameterExtractor: ~
+
+    # Response Builder
+    App\Application\Chatbot\Service\ResponseBuilder: ~
+
+    # Intent Handlers
+    App\Application\Chatbot\Handler\ProjectionByFilmHandler:
+        tags: ['chatbot.intent_handler']
+
+    App\Application\Chatbot\Handler\ProjectionsInRangeHandler:
+        tags: ['chatbot.intent_handler']
+
+    App\Application\Chatbot\Handler\ProjectionByLocationHandler:
+        tags: ['chatbot.intent_handler']
+
+    App\Application\Chatbot\Handler\DayProgramHandler:
+        tags: ['chatbot.intent_handler']
+
+    App\Application\Chatbot\Handler\HelpHandler:
+        tags: ['chatbot.intent_handler']
+
+    # Nouveaux handlers avancés
+    App\Application\Chatbot\Handler\CurrentProjectionHandler:
+        tags: ['chatbot.intent_handler']
+
+    App\Application\Chatbot\Handler\NextProjectionHandler:
+        tags: ['chatbot.intent_handler']
+
+    App\Application\Chatbot\Handler\CountProjectionsHandler:
+        tags: ['chatbot.intent_handler']
+
+    App\Application\Chatbot\Handler\OrientationHelpHandler:
+        tags: ['chatbot.intent_handler']
+
+    # Intent Router
+    App\Application\Chatbot\Service\IntentRouter:
+        arguments:
+            $handlers: !tagged_iterator chatbot.intent_handler
+            $responseBuilder: '@App\Application\Chatbot\Service\ResponseBuilder'
+
+    # Context Builder
+    App\Application\Chatbot\Service\ContextBuilder: ~
+
+
+    # Main Chatbot Service (Updated with new dependencies)
+    App\Application\Chatbot\ChatbotService:
+        arguments:
+            $parameterExtractor: '@App\Application\Chatbot\Service\ParameterExtractor'
+            $intentDetector: '@App\Application\Chatbot\Service\IntentDetector'
+            $router: '@App\Application\Chatbot\Service\IntentRouter'
+            $logger: '@?logger'
+            $contextBuilder: '@App\Application\Chatbot\Service\ContextBuilder'
+

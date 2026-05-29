@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvel Échange | Messagerie{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <a href="{{ path('app_echange_index') }}" class="btn btn-outline-gold">
+            <i class="bi bi-arrow-left me-2"></i>Retour à la messagerie
+        </a>
+    </div>
+
+    <header class="page-header-premium mb-5">
+        <h1 class="page-title-gradient">Nouvel Échange</h1>
+        <div class="page-title-line"></div>
+    </header>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            {{ include('echange/_form.html.twig', {'button_label': 'Envoyer le message'}) }}
+        </div>
+    </div>
+</div>
+{% endblock %}

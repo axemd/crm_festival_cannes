@@ -1,0 +1,229 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ hebergement.nom ~ ' - ' ~ ('Détails'|trans) }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .detail-card {
+            background: rgba(43, 5, 10, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(195, 163, 67, 0.2);
+            border-radius: 0;
+            padding: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .detail-title {
+            font-family: 'Cinzel', serif;
+            color: var(--brand-gold);
+            letter-spacing: 4px;
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(195, 163, 67, 0.2);
+            padding-bottom: 1rem;
+        }
+
+        .info-label {
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--brand-gold);
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-value {
+            font-size: 1.2rem;
+            color: #fff;
+            margin-bottom: 2rem;
+        }
+
+        .service-badge {
+            background: rgba(195, 163, 67, 0.1);
+            border: 1px solid rgba(195, 163, 67, 0.3);
+            color: var(--brand-gold);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 8px 16px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            display: inline-block;
+        }
+
+        .places-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .place-day-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(195, 163, 67, 0.1);
+            padding: 1.5rem 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .place-day-card:hover {
+            background: rgba(195, 163, 67, 0.05);
+            border-color: rgba(195, 163, 67, 0.3);
+            transform: translateY(-5px);
+        }
+
+        .place-day-number {
+            display: block;
+            color: var(--brand-gold);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+        }
+
+        .place-count {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            font-family: 'Cinzel', serif;
+        }
+
+        .guest-list {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(195, 163, 67, 0.1);
+            font-size: 0.8rem;
+        }
+
+        .guest-badge {
+            background: rgba(195, 163, 67, 0.1);
+            color: var(--brand-gold);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            margin-bottom: 4px;
+            display: inline-block;
+            width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .btn-outline-gold {
+            background: transparent;
+            border: 1px solid var(--brand-gold);
+            color: var(--brand-gold);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.8rem;
+            padding: 0.8rem 1.5rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-outline-gold:hover {
+            background: var(--brand-gold);
+            color: #000;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <a href="{{ path('app_hebergement_index') }}" class="btn btn-outline-gold">
+            <i class="bi bi-arrow-left me-2"></i>{{ 'Retour à la liste'|trans }}
+        </a>
+    </div>
+
+    <div class="detail-card animate-fade-in">
+        <h1 class="detail-title">{{ hebergement.nom }}</h1>
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="info-label">{{ 'Adresse'|trans }}</div>
+                <div class="info-value">
+                    <i class="bi bi-geo-alt me-2 text-gold"></i>{{ hebergement.adresse }}
+                </div>
+
+                <div class="info-label">{{ 'Type d\'Hébergement'|trans }}</div>
+                <div class="info-value">{{ hebergement.typeHebergement.nom }}</div>
+
+                <div class="info-label">{{ 'Services'|trans }}</div>
+                <div class="mb-5">
+                    {% for service in hebergement.services %}
+                        <span class="service-badge">{{ service.nom }}</span>
+                    {% else %}
+                        <p class="text-white-50">{{ 'Aucun service renseigné.'|trans }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="info-label">{{ 'Disponibilités et Occupation'|trans }}</div>
+                <div class="places-grid mb-5">
+                    {% for day, data in attendance %}
+                        <div class="place-day-card">
+                            <span class="place-day-number">{{ 'Jour'|trans }} {{ day }}</span>
+                            <span class="place-count">
+                                <span class="{{ data.reserved_places >= data.total_places ? 'text-danger' : '' }}">
+                                    {{ data.reserved_places }}</span><span class="text-white-50 mx-1" style="font-size: 1rem;">/</span>{{ data.total_places }}
+                            </span>
+                            
+                            {% if (is_granted('ROLE_STAFF') or is_granted('ROLE_HEBERGEUR')) and data.vips|length > 0 %}
+                                <div class="guest-list">
+                                    {% for vip in data.vips %}
+                                        <div class="guest-badge" title="{{ vip.prenom ~ ' ' ~ vip.nom }}">
+                                            {{ vip.prenom|first ~ '. ' ~ vip.nom }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="col-md-4 border-start border-secondary border-opacity-25 ps-md-5">
+                <div class="info-label">{{ 'Gérant'|trans }}</div>
+                <div class="info-value mb-4">
+                    <i class="bi bi-person me-2 text-gold"></i>{{ hebergement.gerant.prenom ~ ' ' ~ hebergement.gerant.nom }}
+                </div>
+
+                <div class="d-grid gap-3">
+                    {% if is_granted('ROLE_STAFF') or (is_granted('ROLE_VIP') and not is_granted('ROLE_HEBERGEUR')) %}
+                    <a href="{{ path('app_reservation_new', {hebergement: hebergement.id, redirect_to: 'show'}) }}" class="btn btn-gold w-100">
+                        <i class="bi bi-calendar-check me-2"></i>{{ 'Réserver cet hébergement'|trans }}
+                    </a>
+                    {% endif %}
+
+                    {% if is_granted('EDIT', hebergement) %}
+                    <a href="{{ path('app_hebergement_edit', {id: hebergement.id}) }}" class="btn btn-outline-gold w-100">
+                        <i class="bi bi-pencil me-2"></i>{{ 'Modifier l\'hébergement'|trans }}
+                    </a>
+                    {% endif %}
+                    
+                    {% if is_granted('DELETE', hebergement) %}
+                    <div class="mt-4 pt-4 border-top border-secondary border-opacity-25">
+                        <form method="post" action="{{ path('app_hebergement_delete', {id: hebergement.id}) }}" onsubmit="return confirm('{{ 'Supprimer cet hébergement ?'|trans }}');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ hebergement.id) }}">
+                            <button class="btn btn-outline-danger w-100 rounded-0">
+                                <i class="bi bi-trash me-2"></i>{{ 'Supprimer'|trans }}
+                            </button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

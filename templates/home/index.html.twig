@@ -1,0 +1,137 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Festival de Cannes - Accueil'|trans }}{% endblock %}
+
+{% block body %}
+
+<div class="h-100 d-flex flex-column justify-content-center align-items-center text-center" style="min-height: 80vh;">
+    <h1 class="display-1 display-font fw-bold mb-4" style="font-size: 5rem; text-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+        CANNES<span class="text-gold">.</span>
+    </h1>
+    <p class="lead mb-5 text-white-50 text-uppercase" style="letter-spacing: 5px;">{{ 'Le Rendez-vous du Cinéma Mondial'|trans }}</p>
+
+    <a href="{{ path('app_planning') }}" class="btn btn-outline-light px-5 py-3 rounded-0 text-uppercase" style="letter-spacing: 2px;">
+        {{ 'Voir le Planning'|trans }}
+    </a>
+</div>
+
+
+{% if app.user %}
+<div id="welcome-overlay" class="welcome-overlay" style="display: none;">
+    <div class="welcome-content">
+        <h1 class="welcome-title">{{ 'Bienvenue'|trans }}</h1>
+        <h2 class="welcome-user">{{ app.user.userIdentifier }}</h2>
+        <div class="welcome-loader"></div>
+        <button id="skip-welcome" class="btn btn-sm btn-outline-light mt-4 fade-in-delayed">{{ 'Passer l\'animation'|trans }}</button>
+    </div>
+</div>
+
+<style>
+    .welcome-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        z-index: 9999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+    }
+
+    .welcome-content {
+        text-align: center;
+    }
+
+    .welcome-title {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0;
+        animation: welcomeFadeIn 0.5s ease-out forwards;
+    }
+
+    .welcome-user {
+        font-size: 2.5rem;
+        color: #e94560;
+        margin-bottom: 2rem;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: welcomeSlideUp 0.5s ease-out 0.3s forwards;
+    }
+
+    .welcome-loader {
+        width: 50px;
+        height: 50px;
+        border: 3px solid rgba(255,255,255,0.3);
+        border-radius: 50%;
+        border-top-color: #e94560;
+        margin: 0 auto;
+        opacity: 0;
+        animation: welcomeSpin 0.8s ease-in-out infinite, welcomeFadeIn 0.3s ease-out 0.6s forwards;
+    }
+
+    .fade-in-delayed {
+        opacity: 0;
+        animation: welcomeFadeIn 0.5s ease-out 1.2s forwards;
+        position: relative;
+        z-index: 10001;
+    }
+
+    @keyframes welcomeFadeIn {
+        to { opacity: 1; }
+    }
+
+    @keyframes welcomeSlideUp {
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes welcomeSpin {
+        to { transform: rotate(360deg); }
+    }
+
+    @keyframes welcomeFadeOut {
+        to { opacity: 0; visibility: hidden; }
+    }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const overlay = document.getElementById('welcome-overlay');
+        const skipBtn = document.getElementById('skip-welcome');
+
+        if (!overlay) return;
+
+        // Check if seen in this session
+        const hasSeenWelcome = sessionStorage.getItem('welcome_seen_session');
+
+        if (!hasSeenWelcome) {
+            // Show overlay
+            overlay.style.display = 'flex';
+
+            // Mark as seen
+            sessionStorage.setItem('welcome_seen_session', 'true');
+
+            // Hide after 1.5s
+            const hideTimeout = setTimeout(hideOverlay, 1500);
+
+            // Skip button
+            if(skipBtn) {
+                skipBtn.addEventListener('click', function() {
+                    clearTimeout(hideTimeout);
+                    hideOverlay();
+                });
+            }
+        }
+
+        function hideOverlay() {
+            overlay.style.animation = 'welcomeFadeOut 0.5s ease-out forwards';
+            setTimeout(() => {
+                overlay.style.display = 'none';
+            }, 500);
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Salles'|trans }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .item-card {
+            background: rgba(43, 5, 10, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(195, 163, 67, 0.2);
+            border-radius: 0;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+        .item-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--brand-gold);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .card-title {
+            font-family: 'Cinzel', serif;
+            color: var(--brand-gold);
+            letter-spacing: 2px;
+            font-size: 1.1rem;
+        }
+        .card-text {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.85rem;
+        }
+        .btn-outline-gold {
+            background: transparent;
+            border: 1px solid var(--brand-gold);
+            color: var(--brand-gold);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.8rem;
+            padding: 0.6rem 1.2rem;
+            border-radius: 0;
+            transition: all 0.3s ease;
+        }
+        .btn-outline-gold:hover {
+            background: var(--brand-gold);
+            color: #000;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    {{ include('partials/_page_header.html.twig', {title: 'Salles'|trans}) }}
+
+    <div class="row g-4">
+        
+        <div class="col-md-6 col-lg-4 col-xl-3">
+            <a href="{{ path('app_salle_new') }}" class="text-decoration-none">
+                <div class="item-card p-4 d-flex align-items-center justify-content-center" style="min-height: 180px; border-style: dashed; border-width: 2px; opacity: 0.7;">
+                    <div class="text-center" style="color: var(--brand-gold);">
+                        <i class="bi bi-plus-circle display-4 mb-3"></i>
+                        <h3 class="card-title mb-0">{{ 'Ajouter'|trans }}</h3>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        {% for salle in salles %}
+            <div class="col-md-6 col-lg-4 col-xl-3">
+                <article class="item-card p-4 text-center">
+                    <div class="mb-3">
+                        <i class="bi bi-door-open display-4" style="color: var(--brand-gold);"></i>
+                    </div>
+                    <h3 class="card-title mb-2">{{ salle.nom }}</h3>
+                    <p class="card-text mb-3">
+                        <i class="bi bi-people-fill me-1"></i> {{ salle.capacite }} {{ 'places'|trans }}
+                    </p>
+
+                    <div class="d-flex justify-content-center gap-2 mt-auto">
+                        <a href="{{ path('app_salle_show', {'id': salle.id}) }}" class="btn btn-outline-gold btn-sm">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="{{ path('app_salle_edit', {'id': salle.id}) }}" class="btn btn-outline-gold btn-sm">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form method="post" action="{{ path('app_salle_delete', {'id': salle.id}) }}" onsubmit="return confirm('{{ 'Supprimer cette salle ?'|trans }}');" style="display: inline;">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ salle.id) }}">
+                            <button class="btn btn-outline-gold btn-sm">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </article>
+            </div>
+        {% else %}
+            <div class="col-12">
+                <p class="text-white-50 text-center py-4">{{ 'Aucune salle trouvée'|trans }}</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

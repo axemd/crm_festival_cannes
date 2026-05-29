@@ -1,0 +1,6 @@
+<form method="post" action="{{ path('app_hebergement_delete', {'id': hebergement.id}) }}" onsubmit="return confirm('{{ 'Voulez-vous vraiment supprimer cet hébergement ? Cette action est irréversible.'|trans }}');">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ hebergement.id) }}">
+    <button class="btn btn-outline-danger w-100 rounded-0 text-uppercase small py-2" style="letter-spacing: 1px;">
+        <i class="bi bi-trash me-2"></i>{{ 'Supprimer'|trans }}
+    </button>
+</form>

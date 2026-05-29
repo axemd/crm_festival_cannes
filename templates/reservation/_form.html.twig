@@ -1,0 +1,38 @@
+{{ form_start(form) }}
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            {{ form_row(form.jour_debut, {
+                'label_attr': {'class': 'form-label'},
+                'attr': {'class': 'form-control'}
+            }) }}
+        </div>
+        <div class="col-md-6 mb-4">
+            {{ form_row(form.jour_fin, {
+                'label_attr': {'class': 'form-label'},
+                'attr': {'class': 'form-control'}
+            }) }}
+        </div>
+    </div>
+
+    <div class="mb-4">
+        {{ form_row(form.nombre_personne, {
+            'label_attr': {'class': 'form-label'},
+            'attr': {'class': 'form-control', 'placeholder': 'Ex: 2'}
+        }) }}
+    </div>
+
+    {% if form.vip is defined %}
+        <div class="mb-4">
+            {{ form_row(form.vip, {
+                'label_attr': {'class': 'form-label'},
+                'attr': {'class': 'form-select'}
+            }) }}
+        </div>
+    {% endif %}
+
+    <div class="mt-5 text-center">
+        <button class="btn btn-gold px-5 py-3" style="min-width: 300px; font-size: 1.1rem;">
+            {{ button_label|default('Confirmer la réservation'|trans) }}
+        </button>
+    </div>
+{{ form_end(form) }}

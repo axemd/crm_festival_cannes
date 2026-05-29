@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Cannes 2026 - Nouvel Hébergement'|trans }}{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <a href="{{ path('app_hebergement_index') }}" class="btn btn-outline-gold">
+            <i class="bi bi-arrow-left me-2"></i>{{ 'Retour à la liste'|trans }}
+        </a>
+    </div>
+
+    <header class="mb-5 text-center">
+        <h1 class="display-font text-uppercase" style="letter-spacing: 4px; color: var(--brand-gold);">{{ 'Créer un Hébergement'|trans }}</h1>
+        <div style="width: 60px; height: 1px; background: var(--brand-gold); margin: 0 auto;"></div>
+    </header>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            {{ include('hebergement/_form.html.twig', {'button_label': 'Créer l\'hébergement'|trans }) }}
+        </div>
+    </div>
+</div>
+{% endblock %}

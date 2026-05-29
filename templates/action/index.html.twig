@@ -1,0 +1,121 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Actions{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .hebergement-card {
+            background: rgba(43, 5, 10, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(195, 163, 67, 0.2);
+            border-radius: 0;
+            transition: all 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .hebergement-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--brand-gold);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .action-content {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .requester-info {
+            color: var(--brand-gold);
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .section-title {
+            color: var(--brand-gold);
+            font-family: 'Cinzel', serif;
+            letter-spacing: 2px;
+            border-bottom: 1px solid rgba(195, 163, 67, 0.3);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+            margin-top: 3rem;
+        }
+
+        .btn-outline-gold {
+            background: transparent;
+            border: 1px solid var(--brand-gold);
+            color: var(--brand-gold);
+            border-radius: 0;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-gold:hover {
+            background: var(--brand-gold);
+            color: #000;
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .badge-pending {
+            background: #fd7e14;
+            color: #fff;
+        }
+
+        .badge-done {
+            background: #28a745;
+            color: #fff;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    {{ include('partials/_page_header.html.twig', {title: 'Actions'}) }}
+
+    
+    <div class="text-center mb-5">
+        <a href="{{ path('app_action_new') }}" class="btn btn-gold px-5">
+            <i class="bi bi-plus-circle me-2"></i>Nouvelle Action
+        </a>
+    </div>
+
+    
+    {% if actions_vip|length > 0 or is_granted('ROLE_ADMIN') %}
+        {{ include('action/_action_list_section.html.twig', {
+            'title': 'Actions Staff VIP',
+            'actions': actions_vip
+        }) }}
+    {% endif %}
+
+    
+    {% if actions_hebergement|length > 0 or is_granted('ROLE_ADMIN') %}
+        {{ include('action/_action_list_section.html.twig', {
+            'title': 'Actions Staff Hébergement',
+            'actions': actions_hebergement
+        }) }}
+    {% endif %}
+
+    
+    {% if actions_other|length > 0 %}
+        {{ include('action/_action_list_section.html.twig', {
+            'title': 'Autres Actions',
+            'actions': actions_other
+        }) }}
+    {% endif %}
+</div>
+{% endblock %}

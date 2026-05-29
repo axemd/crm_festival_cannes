@@ -1,0 +1,146 @@
+@import 'variables';
+@import 'mixins';
+
+:root {
+    --brand-red: #{$brand-red};
+    --brand-dark: #{$brand-dark};
+    --brand-gold: #{$brand-gold};
+    --brand-light: #{$brand-light};
+
+    --brand-gold-rgb: 195, 163, 67;
+    --brand-light-rgb: 244, 241, 234;
+}
+
+body {
+    background: $brand-dark;
+}
+
+h1,
+h2,
+h3,
+h4,
+.display-font {
+    font-family: $font-display;
+}
+
+.btn-outline-light {
+    border-color: rgba($color-text-light, 0.3);
+    transition: all 0.4s ease;
+
+    &:hover {
+        background: $brand-gold;
+        border-color: $brand-gold;
+        color: $brand-dark;
+    }
+}
+
+.text-gold {
+    color: $brand-gold !important;
+}
+
+::selection {
+    background: $brand-gold;
+    color: $brand-dark;
+}
+
+
+.form-container {
+    @include glass-panel(0.4);
+    padding: 3rem;
+    margin-bottom: 2rem;
+}
+
+.form-label {
+    color: $brand-gold;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.form-control,
+.form-select {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba($brand-gold, 0.2) !important;
+    color: $color-text-light !important;
+    border-radius: $border-radius-default !important;
+    padding: 0.75rem 1rem !important;
+
+    &:focus {
+        background: rgba(255, 255, 255, 0.08) !important;
+        border-color: $brand-gold !important;
+        box-shadow: 0 0 0 0.25rem rgba($brand-gold, 0.1) !important;
+    }
+}
+
+.form-select option {
+    background-color: $brand-dark;
+    color: $color-text-light;
+}
+
+.section-title {
+    font-family: $font-display;
+    color: $brand-gold;
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+    margin: 3rem 0 1.5rem;
+    border-bottom: 1px solid rgba($brand-gold, 0.1);
+    padding-bottom: 0.5rem;
+}
+
+.btn-gold {
+    background: $brand-gold;
+    color: $color-text-dark;
+    border: none;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 700;
+    padding: 1rem 2.5rem;
+    border-radius: 0;
+
+    @include hover-lift;
+
+    &:hover {
+        background: $color-text-light;
+        color: $color-text-dark;
+    }
+}
+
+.btn-outline-gold {
+    color: $brand-gold;
+    border: 1px solid $brand-gold;
+    background: transparent;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.75rem;
+    padding: 0.5rem 1rem;
+
+    &:hover {
+        background: $brand-gold;
+        color: $color-text-dark;
+    }
+}
+
+
+.page-header-premium {
+    padding: 2rem 0 1rem;
+    text-align: center;
+}
+
+.page-title-gradient {
+    font-size: 2.5rem;
+    text-transform: uppercase;
+    letter-spacing: 6px;
+    margin-bottom: 1rem;
+    @include gold-text-gradient;
+}
+
+.page-title-line {
+    width: 60px;
+    height: 2px;
+    background: $brand-gold;
+    margin: 0 auto;
+}
+
+@import 'planning';

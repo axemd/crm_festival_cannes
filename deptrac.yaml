@@ -1,0 +1,65 @@
+parameters:
+  paths:
+    - src
+  layers:
+    - name: Domain
+      collectors:
+        - type: directory
+          value: src/Domain/.*
+    - name: Application
+      collectors:
+        - type: directory
+          value: src/Application/.*
+    - name: Infrastructure
+      collectors:
+        - type: directory
+          value: src/Infrastructure/.*
+    - name: UI
+      collectors:
+        - type: directory
+          value: src/UI/.*
+          
+    # Legacy/Transition Layers
+    - name: Controller
+      collectors:
+        - type: directory
+          value: src/Controller/.*
+    - name: Entity
+      collectors:
+        - type: directory
+          value: src/Entity/.*
+    - name: Repository
+      collectors:
+        - type: directory
+          value: src/Repository/.*
+    - name: Chatbot
+      collectors:
+        - type: directory
+          value: src/Chatbot/.*
+
+  ruleset:
+    Domain:
+      - Domain # Self only
+    Application:
+      - Domain
+      - Entity # Temp
+    Infrastructure:
+      - Domain
+      - Application
+      - Entity
+      - Repository
+    UI:
+      - Application
+      - Domain
+      - Infrastructure # Allow generic infra usage for now
+      - Entity
+      
+    # Allow legacy controllers to touch everything for now
+    Controller:
+      - Domain
+      - Application
+      - Infrastructure
+      - Entity
+      - Repository
+      - Chatbot
+

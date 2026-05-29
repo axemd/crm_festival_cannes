@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Selection Officielle - Planning{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.css' rel='stylesheet' />
+{% endblock %}
+
+{% block body %}
+
+<div class="container-fluid py-5"
+     data-controller="planning"
+     data-planning-locale-value="{{ app.request.locale }}"
+     data-planning-date-debut-value="{{ dateDebut|date('Y-m-d') }}"
+     data-planning-date-fin-plus-un-value="{{ dateFinPlusUn|date('Y-m-d') }}"
+     data-planning-events-url-value="{{ path('app_planning_events') }}"
+     data-planning-create-url-value="{{ path('app_planning_projection_create') }}"
+     data-planning-validate-url-value="{{ path('app_planning_projection_validate') }}"
+     data-planning-delete-url-value="{{ path('app_planning_projection_delete', {id: '__ID__'}) }}"
+     data-planning-move-url-value="{{ path('app_planning_projection_move', {id: '__ID__'}) }}">
+
+    
+    <div class="row mb-4">
+        <div class="col-12">
+            {{ include('partials/_page_header.html.twig', {title: 'Planning des Projections'}) }}
+        </div>
+    </div>
+
+    
+    {{ include('planning/_filters.html.twig') }}
+
+    <div class="row">
+        
+        {{ include('planning/_sidebar.html.twig') }}
+
+        
+        <div class="col-12" id="calendarContainer">
+            <div id="calendar"
+                 data-planning-target="calendar"
+                 style="background: rgba(var(--brand-light-rgb), 0.03); border: 1px solid rgba(var(--brand-light-rgb), 0.1); backdrop-filter: blur(10px); padding: 30px; min-height: 700px;">
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{{ include('planning/_modals.html.twig') }}
+
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.js'></script>
+    <script src='https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.19/locales/{{ app.request.locale }}.global.min.js'></script>
+{% endblock %}

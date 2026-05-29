@@ -1,0 +1,272 @@
+
+<div class="modal fade planning-modal" id="eventModal" tabindex="-1" aria-labelledby="eventModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title display-font" id="eventModalLabel" style="color: var(--brand-gold);"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge bg-transparent border border-light rounded-0 fw-light" id="eventTime" style="letter-spacing: 1px;"></span>
+                        <span class="text-white-50 small text-uppercase" id="eventSalle">
+                            <i class="bi bi-geo-alt me-1"></i>
+                        </span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <h6 class="text-uppercase small" style="color: var(--brand-gold); letter-spacing: 2px;">{{ 'Sélection'|trans }}</h6>
+                    <p class="mb-0" id="eventSelection"></p>
+                </div>
+                <div class="mb-3">
+                    <h6 class="text-uppercase small" style="color: var(--brand-gold); letter-spacing: 2px;">{{ 'Réalisateur'|trans }}</h6>
+                    <p class="mb-0" id="eventRealisateur"></p>
+                </div>
+                <div>
+                    <h6 class="text-uppercase small" style="color: var(--brand-gold); letter-spacing: 2px;">{{ 'Synopsis'|trans }}</h6>
+                    <p class="mb-0 text-white-50" id="eventSynopsis"></p>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-between">
+                {% if is_granted('ROLE_STAFF') %}
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-danger btn-sm rounded-0 text-uppercase" style="letter-spacing: 2px;" id="deleteProjectionBtn">
+                        <i class="bi bi-trash me-1"></i>{{ 'Supprimer'|trans }}
+                    </button>
+                    <button type="button" class="btn btn-outline-warning btn-sm rounded-0 text-uppercase" style="letter-spacing: 2px;" id="editProjectionBtn">
+                        <i class="bi bi-pencil me-1"></i>{{ 'Modifier'|trans }}
+                    </button>
+                </div>
+                {% else %}
+                <div></div>
+                {% endif %}
+                <div>
+                    <button type="button" class="btn btn-outline-light btn-sm rounded-0 text-uppercase" style="letter-spacing: 2px;" data-bs-dismiss="modal">{{ 'Fermer'|trans }}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade planning-modal" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title display-font" id="previewModalLabel" style="color: var(--brand-gold); font-family: 'Cinzel', serif;">
+                    <i class="bi bi-eye-fill me-2"></i>{{ 'Prévisualisation de la projection'|trans }}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                
+                <div class="preview-visual mb-4 p-3" style="background: linear-gradient(135deg, rgba(195, 163, 67, 0.15) 0%, rgba(43, 5, 10, 0.4) 100%); border: 1px solid rgba(195, 163, 67, 0.3);">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="preview-icon" style="width: 60px; height: 60px; background: rgba(195, 163, 67, 0.2); display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-film" style="font-size: 1.8rem; color: var(--brand-gold);"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h4 class="mb-1" id="previewFilm" style="color: var(--brand-gold); font-family: 'Cinzel', serif;"></h4>
+                            <div class="d-flex flex-wrap gap-3 small text-white-50">
+                                <span><i class="bi bi-calendar3 me-1"></i><span id="previewDate"></span></span>
+                                <span><i class="bi bi-clock me-1"></i><span id="previewTime"></span></span>
+                                <span><i class="bi bi-door-open me-1"></i><span id="previewSalle"></span></span>
+                            </div>
+                            <div class="mt-2">
+                                <span class="badge" style="background: rgba(195, 163, 67, 0.2); border: 1px solid var(--brand-gold); color: var(--brand-gold);">
+                                    <i class="bi bi-collection me-1"></i><span id="previewSelection"></span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div id="conflictsContainer"></div>
+
+                <div id="noConflictMessage" style="display: none;" class="text-center py-4">
+                    <div class="success-icon mb-3" style="width: 80px; height: 80px; background: rgba(40, 167, 69, 0.15); border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center;">
+                        <i class="bi bi-check-circle-fill" style="color: #28a745; font-size: 2.5rem;"></i>
+                    </div>
+                    <h5 style="color: #28a745;">{{ 'Créneau disponible !'|trans }}</h5>
+                    <p class="mb-0 text-white-50">{{ 'Aucun conflit détecté. Vous pouvez créer cette projection en toute sécurité.'|trans }}</p>
+                </div>
+
+                
+                <div class="preview-tip mt-3 p-2 small" style="background: rgba(255, 255, 255, 0.03); border-left: 2px solid rgba(255, 255, 255, 0.2);">
+                    <i class="bi bi-lightbulb me-1 text-white-50"></i>
+                    <span class="text-white-50">{{ 'Astuce : Les projections de la même sélection ne devraient pas se chevaucher pour permettre aux spectateurs de tout voir.'|trans }}</span>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn rounded-0 text-uppercase" style="background: transparent; border: 1px solid rgba(255,255,255,0.3); color: white; letter-spacing: 1px; font-size: 0.8rem;" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg me-1"></i>{{ 'Annuler'|trans }}
+                </button>
+                <button type="button" class="btn rounded-0 text-uppercase" id="confirmCreateBtn" style="background: var(--brand-gold); border-color: var(--brand-gold); color: var(--brand-dark); letter-spacing: 1px; font-size: 0.8rem;">
+                    <i class="bi bi-check-lg me-1"></i>{{ 'Créer la projection'|trans }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade planning-modal" id="confirmProjectionModal" tabindex="-1" aria-labelledby="confirmProjectionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title display-font" id="confirmProjectionModalLabel" style="color: var(--brand-gold);">
+                    <i class="bi bi-calendar-check me-2"></i>{{ 'Confirmer la projection'|trans }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                
+                <div class="text-center mb-4" style="padding: 25px; background: linear-gradient(135deg, rgba(195, 163, 67, 0.15) 0%, rgba(139, 115, 85, 0.15) 100%); border-left: 4px solid var(--brand-gold);">
+                    <div class="mb-3">
+                        <i class="bi bi-film" style="font-size: 3rem; color: var(--brand-gold);"></i>
+                    </div>
+                    <h4 class="display-font mb-2" id="confirmFilmTitle" style="color: var(--brand-gold);"></h4>
+                    <p class="mb-0 text-white-50" id="confirmFilmSelection"></p>
+                </div>
+
+                
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <div class="p-3" style="background: rgba(255,255,255,0.05); border-left: 3px solid var(--brand-gold);">
+                            <small class="text-uppercase d-block mb-2" style="color: var(--brand-gold); letter-spacing: 2px; font-size: 0.7rem;">{{ 'Date'|trans }}</small>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-calendar3 me-2" style="color: var(--brand-gold);"></i>
+                                <strong id="confirmDate"></strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3" style="background: rgba(255,255,255,0.05); border-left: 3px solid var(--brand-gold);">
+                            <small class="text-uppercase d-block mb-2" style="color: var(--brand-gold); letter-spacing: 2px; font-size: 0.7rem;">{{ 'Salle'|trans }}</small>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-door-open me-2" style="color: var(--brand-gold);"></i>
+                                <strong id="confirmSalle"></strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="p-3" style="background: rgba(255,255,255,0.05); border-left: 3px solid #28a745;">
+                            <small class="text-uppercase d-block mb-2" style="color: #28a745; letter-spacing: 2px; font-size: 0.7rem;">{{ 'Début'|trans }}</small>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-clock me-2" style="color: #28a745;"></i>
+                                <strong id="confirmStartTime" style="font-size: 1.2rem;"></strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3" style="background: rgba(255,255,255,0.05); border-left: 3px solid #dc3545;">
+                            <small class="text-uppercase d-block mb-2" style="color: #dc3545; letter-spacing: 2px; font-size: 0.7rem;">{{ 'Fin'|trans }}</small>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-clock-fill me-2" style="color: #dc3545;"></i>
+                                <strong id="confirmEndTime" style="font-size: 1.2rem;"></strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="text-center p-3 mb-3" style="background: rgba(255,255,255,0.03); border: 1px dashed rgba(195, 163, 67, 0.3);">
+                    <small class="text-uppercase d-block mb-1" style="color: rgba(255,255,255,0.5); letter-spacing: 1px; font-size: 0.65rem;">{{ 'Durée du film'|trans }}</small>
+                    <strong id="confirmDuration" style="color: var(--brand-gold); font-size: 1.1rem;"></strong>
+                </div>
+
+                
+                <div id="confirmConflictsZone" style="display: none;"></div>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-outline-light btn-sm rounded-0 text-uppercase" style="letter-spacing: 2px;" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg me-1"></i>{{ 'Annuler'|trans }}
+                </button>
+                <button type="button" class="btn btn-sm rounded-0 text-uppercase" id="confirmCreateProjectionBtn" style="letter-spacing: 2px; background: var(--brand-gold); border-color: var(--brand-gold); color: var(--brand-dark); padding: 0.5rem 2rem;">
+                    <i class="bi bi-check-lg me-1"></i>{{ 'Confirmer'|trans }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% if is_granted('ROLE_STAFF') %}
+<div class="modal fade planning-modal" id="editProjectionModal" tabindex="-1" aria-labelledby="editProjectionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title display-font" id="editProjectionModalLabel" style="color: var(--brand-gold);">
+                    <i class="bi bi-pencil me-2"></i>{{ 'Modifier la projection'|trans }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                
+                <div class="text-center mb-4" style="padding: 20px; background: linear-gradient(135deg, rgba(195, 163, 67, 0.15) 0%, rgba(139, 115, 85, 0.15) 100%); border-left: 4px solid var(--brand-gold);">
+                    <h4 class="display-font mb-2" id="editFilmTitle" style="color: var(--brand-gold);"></h4>
+                    <p class="mb-0 text-white-50" id="editFilmSelection"></p>
+                    <small class="text-white-50" id="editFilmSalle"><i class="bi bi-door-open me-1"></i></small>
+                </div>
+
+                
+                <div class="mb-4" style="background: rgba(195, 163, 67, 0.1); border-left: 3px solid var(--brand-gold); padding: 12px 15px;">
+                    <div class="d-flex align-items-start gap-2">
+                        <i class="bi bi-info-circle" style="color: var(--brand-gold); margin-top: 2px;"></i>
+                        <div class="small">
+                            <strong style="color: var(--brand-gold);">{{ 'Modification de l\'horaire'|trans }}</strong>
+                            <p class="mb-0 mt-1" style="color: rgba(255,255,255,0.7);">{{ 'Cliquez sur "Choisir nouvel horaire" puis survolez le calendrier pour placer la projection à un nouveau créneau.'|trans }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="p-3" style="background: rgba(255,255,255,0.05); border-left: 3px solid rgba(255,255,255,0.3);">
+                            <small class="text-uppercase d-block mb-2" style="color: rgba(255,255,255,0.5); letter-spacing: 2px; font-size: 0.7rem;">{{ 'Horaire actuel'|trans }}</small>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-clock me-2" style="color: rgba(255,255,255,0.5);"></i>
+                                <strong id="editCurrentTime"></strong>
+                            </div>
+                            <small id="editCurrentDate" class="text-white-50"></small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3" style="background: rgba(255,255,255,0.05); border-left: 3px solid var(--brand-gold);">
+                            <small class="text-uppercase d-block mb-2" style="color: var(--brand-gold); letter-spacing: 2px; font-size: 0.7rem;">{{ 'Nouvel horaire'|trans }}</small>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-clock-fill me-2" style="color: var(--brand-gold);"></i>
+                                <strong id="editNewTime" style="color: var(--brand-gold);">{{ 'Non défini'|trans }}</strong>
+                            </div>
+                            <small id="editNewDate" class="text-white-50"></small>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div id="editConflictsZone" style="display: none;"></div>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-outline-light btn-sm rounded-0 text-uppercase" style="letter-spacing: 2px;" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg me-1"></i>{{ 'Annuler'|trans }}
+                </button>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm rounded-0 text-uppercase" id="startEditModeBtn" style="letter-spacing: 2px; background: transparent; border: 1px solid var(--brand-gold); color: var(--brand-gold);">
+                        <i class="bi bi-cursor me-1"></i>{{ 'Choisir nouvel horaire'|trans }}
+                    </button>
+                    <button type="button" class="btn btn-sm rounded-0 text-uppercase" id="confirmEditProjectionBtn" style="letter-spacing: 2px; background: var(--brand-gold); border-color: var(--brand-gold); color: var(--brand-dark); padding: 0.5rem 2rem;" disabled>
+                        <i class="bi bi-check-lg me-1"></i>{{ 'Confirmer'|trans }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+

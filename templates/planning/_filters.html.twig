@@ -1,0 +1,32 @@
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between planning-filters" style="background: rgba(var(--brand-light-rgb), 0.03); border: 1px solid rgba(var(--brand-light-rgb), 0.1); backdrop-filter: blur(10px); padding: 15px 20px;">
+            <div class="d-flex flex-wrap gap-2 align-items-center filters-selections">
+                <span class="text-uppercase me-2 d-none d-md-inline" style="color: var(--brand-gold); letter-spacing: 2px; font-size: 0.85rem; font-weight: 600;">{{ 'Filtrer par sélection'|trans }} :</span>
+                <span class="text-uppercase me-2 d-md-none" style="color: var(--brand-gold); letter-spacing: 1px; font-size: 0.75rem; font-weight: 600;">{{ 'Filtres'|trans }} :</span>
+                <button type="button" class="btn btn-filter active" data-selection="all" style="font-size: 0.8rem;">
+                    {{ 'Toutes'|trans }}
+                </button>
+                {% for selection in selections %}
+                    <button type="button" class="btn btn-filter" data-selection="{{ selection.id }}" style="font-size: 0.8rem;">
+                        <span class="d-none d-sm-inline">{{ selection.libelle }}</span>
+                        <span class="d-sm-none">{{ selection.libelle|slice(0, 3)|upper }}</span>
+                    </button>
+                {% endfor %}
+            </div>
+
+            {% if is_granted('ROLE_STAFF') %}
+            <div class="d-flex gap-2 flex-wrap action-buttons">
+                <a href="{{ path('app_seance_new', {from: 'planning'}) }}" class="btn btn-sm" style="background: transparent; border: 1px solid var(--brand-gold); color: var(--brand-gold); text-transform: uppercase; letter-spacing: 1px; font-size: 0.75rem; border-radius: 0;">
+                    <i class="bi bi-plus-lg me-1"></i><span class="d-none d-sm-inline">{{ 'Séance'|trans }}</span>
+                </a>
+                <button type="button" id="toggleSidebar" class="btn btn-sm" style="background: var(--brand-gold); border: 1px solid var(--brand-gold); color: var(--brand-dark); text-transform: uppercase; letter-spacing: 1px; font-size: 0.75rem; border-radius: 0;">
+                    <i class="bi bi-plus-lg me-1"></i><span class="d-none d-sm-inline">{{ 'Projection'|trans }}</span>
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+

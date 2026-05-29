@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New NiveauPriseEnCharge{% endblock %}
+
+{% block body %}
+    <h1>Create new NiveauPriseEnCharge</h1>
+
+    {{ include('niveau_prise_en_charge/_form.html.twig') }}
+
+    <a href="{{ path('app_niveau_prise_en_charge_index') }}">back to list</a>
+{% endblock %}

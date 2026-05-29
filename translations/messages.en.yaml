@@ -1,0 +1,78 @@
+Accueil: Home
+Planning: Schedule
+Connexion: Login
+Déconnexion: Logout
+Festival de Cannes - Accueil: Cannes Festival - Home
+Le Rendez-vous du Cinéma Mondial: The World Cinema Rendezvous
+Voir le Planning: See the Schedule
+Connexion - Festival de Cannes: Login - Cannes Festival
+Espace Membre: Member Area
+Vous êtes connecté en tant que: You are logged in as
+Identifiant: Username
+Mot de passe: Password
+Se connecter: Log in
+Bienvenue: Welcome
+Festival International du Film: International Film Festival
+Tous droits réservés.: All rights reserved.
+Planning des Projections: Screening Schedule
+Réalisateur: Director
+Synopsis: Synopsis
+Fermer: Close
+Réserver: Book
+Film TBA: Film TBA
+TBA: TBA
+Non spécifié: Not specified
+Aucun synopsis disponible.: No synopsis available.
+
+# Hébergement
+Hébergements - Festival de Cannes: Accommodations - Cannes Festival
+Hébergements: Accommodations
+Add Accommodation: Add Accommodation
+No services specified: No services specified
+Details: Details
+Edit: Edit
+Delete this accommodation?: Delete this accommodation?
+Delete: Delete
+Address: Address
+Accommodation Type: Accommodation Type
+Services: Services
+No services listed.: No services listed.
+Availability (Places per day): Availability (Places per day)
+Day: Day
+Manager: Manager
+Edit Accommodation: Edit Accommodation
+Back to List: Back to List
+Available Services: Available Services
+Daily Capacity: Daily Capacity
+Add a Day: Add a Day
+Remove Last Day: Remove Last Day
+Save Changes: Save Changes
+Cannes 2026 - New Accommodation: Cannes 2026 - New Accommodation
+New Accommodation: New Accommodation
+Create Accommodation: Create Accommodation
+Cannes 2026 - Modifier Hébergement: Cannes 2026 - Edit Accommodation
+Modifier l'Hébergement: Edit Accommodation
+Voulez-vous vraiment supprimer cet hébergement ? Cette action est irréversible.: Are you sure you want to delete this accommodation? This action is irreversible.
+
+# Planning
+Planning - Festival de Cannes: Schedule - Cannes Festival
+Sélection Officielle 2026: Official Selection 2026
+Horaire: Schedule
+Lieu: Location
+Réserver ma place: Book My Spot
+
+# Internal Configuration
+Configuration Interne: Internal Configuration
+Paramètres du festival: Festival Settings
+Configuration: Configuration
+Dates du Festival: Festival Dates
+Définissez la période pendant laquelle le festival se déroule. Seules ces dates seront visibles dans le planning.: Define the period during which the festival takes place. Only these dates will be visible in the schedule.
+Configuration actuelle: Current Configuration
+Date de début: Start Date
+Date de fin: End Date
+Date de début du festival: Festival Start Date
+Date de fin du festival: Festival End Date
+Retour au planning: Back to Schedule
+Enregistrer: Save
+Les dates du festival ont été mises à jour avec succès.: Festival dates have been updated successfully.
+

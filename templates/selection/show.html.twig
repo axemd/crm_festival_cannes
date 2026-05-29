@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Sélection'|trans }} - {{ selection.libelle }}{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            {{ include('partials/_page_header.html.twig', {title: selection.libelle}) }}
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="mb-4" style="background: rgba(var(--brand-light-rgb), 0.03); border: 1px solid rgba(var(--brand-light-rgb), 0.1); backdrop-filter: blur(10px); padding: 30px;">
+                <h5 class="text-uppercase mb-4" style="color: var(--brand-gold); letter-spacing: 2px; font-size: 0.9rem;">{{ 'Informations'|trans }}</h5>
+
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-white-50 text-uppercase" style="letter-spacing: 1px; font-size: 0.85rem;">{{ 'ID'|trans }}</div>
+                    <div class="col-sm-8 text-white">{{ selection.id }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-white-50 text-uppercase" style="letter-spacing: 1px; font-size: 0.85rem;">{{ 'Libellé'|trans }}</div>
+                    <div class="col-sm-8 text-white">{{ selection.libelle }}</div>
+                </div>
+
+                <hr style="border-color: rgba(195, 163, 67, 0.3);">
+
+                <h5 class="text-uppercase mb-3 mt-4" style="color: var(--brand-gold); letter-spacing: 2px; font-size: 0.9rem;">{{ 'Films de cette sélection'|trans }} ({{ selection.films|length }})</h5>
+
+                {% if selection.films|length > 0 %}
+                    <ul class="list-unstyled">
+                        {% for film in selection.films %}
+                            <li class="mb-2 d-flex align-items-center">
+                                <i class="bi bi-film me-2" style="color: var(--brand-gold);"></i>
+                                <a href="{{ path('app_film_show', {'id': film.id}) }}" class="text-white text-decoration-none" style="transition: color 0.3s;">
+                                    {{ film.titre }}
+                                </a>
+                                <span class="ms-2 text-white-50 small">({{ film.anneeProduction }})</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-white-50 mb-0">{{ 'Aucun film dans cette sélection'|trans }}</p>
+                {% endif %}
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{{ path('app_selection_index') }}" class="btn btn-outline-light text-uppercase" style="letter-spacing: 2px; border-radius: 0;">
+                    <i class="bi bi-arrow-left me-2"></i>{{ 'Retour à la liste'|trans }}
+                </a>
+                <a href="{{ path('app_selection_edit', {'id': selection.id}) }}" class="btn btn-outline-warning text-uppercase" style="letter-spacing: 2px; border-radius: 0;">
+                    <i class="bi bi-pencil me-2"></i>{{ 'Modifier'|trans }}
+                </a>
+                {{ include('selection/_delete_form.html.twig') }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle Action{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="mb-4">
+        <a href="{{ path('app_action_index') }}" class="btn btn-outline-gold">
+            <i class="bi bi-arrow-left me-2"></i> Retour
+        </a>
+    </div>
+
+    {{ include('partials/_page_header.html.twig', {title: 'Nouvelle Action'}) }}
+
+    <div class="form-container mt-5">
+        {{ include('action/_form.html.twig', {'button_label': 'Créer l\'action'}) }}
+    </div>
+</div>
+{% endblock %}

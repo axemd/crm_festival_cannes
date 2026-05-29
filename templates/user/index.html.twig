@@ -1,0 +1,287 @@
+{% extends 'base.html.twig' %}
+
+{% import "partials/_macros.html.twig" as macros %}
+
+{% block title %}Equipe{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .page-header {
+            display: none; /* Replaced by global premium class */
+        }
+
+        .hebergement-card {
+            background: rgba(43, 5, 10, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(195, 163, 67, 0.2);
+            border-radius: 0;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .hebergement-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--brand-gold);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .card-title {
+            font-family: 'Cinzel', serif;
+            color: var(--brand-gold);
+            letter-spacing: 2px;
+            font-size: 1.25rem;
+        }
+
+        .card-text {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        .btn-gold {
+            background: var(--brand-gold);
+            color: #000;
+            border: 1px solid var(--brand-gold);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.85rem;
+            font-family: 'Cinzel', serif;
+            padding: 0.8rem 2rem;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+            border-radius: 0;
+            font-weight: 700;
+        }
+
+        .btn-gold:hover {
+            background: transparent;
+            color: var(--brand-gold);
+            box-shadow: 0 0 20px rgba(195, 163, 67, 0.4);
+        }
+
+        .btn-outline-gold {
+            background: transparent;
+            border: 1px solid var(--brand-gold);
+            color: var(--brand-gold);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.8rem;
+            padding: 0.6rem 1.2rem;
+            border-radius: 0;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-gold:hover {
+            background: var(--brand-gold);
+            color: #000;
+        }
+
+        .section-title {
+            color: var(--brand-gold);
+            font-family: 'Cinzel', serif;
+            letter-spacing: 2px;
+            border-bottom: 1px solid rgba(195, 163, 67, 0.3);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    {{ include('partials/_page_header.html.twig', {title: 'L\'Équipe'}) }}
+
+    <div class="mb-5">
+        <h2 class="section-title">L'Équipe Staff VIP</h2>
+        <div class="row g-4">
+            
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ path('app_user_new_staff_vip') }}" class="text-decoration-none">
+                    <div class="hebergement-card p-4 d-flex align-items-center justify-content-center" style="min-height: 250px; border-style: dashed; border-width: 2px; opacity: 0.7;">
+                        <div class="text-center" style="color: var(--brand-gold);">
+                            <i class="bi bi-plus-circle display-4 mb-3"></i>
+                            <h3 class="card-title mb-0">Ajouter Staff VIP</h3>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            {% for member in staffVip %}
+                <div class="col-md-6 col-lg-4">
+                    <article class="hebergement-card p-4 text-center">
+                        <div class="d-flex justify-content-center mb-3">
+                            {{ macros.user_photo(member, 80) }}
+                        </div>
+                        <h3 class="card-title mb-0">{{ member.prenom|default('') }} {{ member.nom|default('') }}</h3>
+                        <div class="small text-white-50 mb-3">{{ member.login }}</div>
+                        
+                        <div class="d-flex justify-content-center mt-auto gap-2">
+                            <a href="{{ path('app_user_show', {'id': member.id}) }}" class="btn btn-outline-gold btn-sm rounded-0">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ path('app_user_edit', {'id': member.id}) }}" class="btn btn-outline-gold btn-sm rounded-0">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="post" action="{{ path('app_user_delete', {'id': member.id}) }}" onsubmit="return confirm('Supprimer ce membre ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ member.id) }}">
+                                <button class="btn btn-outline-gold btn-sm rounded-0">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="mb-5">
+        <h2 class="section-title">L'Équipe Staff Hébergement</h2>
+        <div class="row g-4">
+            
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ path('app_user_new_staff_hebergeur') }}" class="text-decoration-none">
+                    <div class="hebergement-card p-4 d-flex align-items-center justify-content-center" style="min-height: 250px; border-style: dashed; border-width: 2px; opacity: 0.7;">
+                        <div class="text-center" style="color: var(--brand-gold);">
+                            <i class="bi bi-plus-circle display-4 mb-3"></i>
+                            <h3 class="card-title mb-0">Ajouter Staff Hébergeur</h3>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            {% for member in staffHebergeur %}
+                <div class="col-md-6 col-lg-4">
+                    <article class="hebergement-card p-4 text-center">
+                        <div class="d-flex justify-content-center mb-3">
+                            {{ macros.user_photo(member, 80) }}
+                        </div>
+                        <h3 class="card-title mb-0">{{ member.prenom|default('') }} {{ member.nom|default('') }}</h3>
+                        <div class="small text-white-50 mb-3">{{ member.login }}</div>
+                        
+                        <div class="d-flex justify-content-center mt-auto gap-2">
+                            <a href="{{ path('app_user_show', {'id': member.id}) }}" class="btn btn-outline-gold btn-sm rounded-0">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ path('app_user_edit', {'id': member.id}) }}" class="btn btn-outline-gold btn-sm rounded-0">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="post" action="{{ path('app_user_delete', {'id': member.id}) }}" onsubmit="return confirm('Supprimer ce membre ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ member.id) }}">
+                                <button class="btn btn-outline-gold btn-sm rounded-0">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="mb-5">
+        <h2 class="section-title">Les Hébergeurs</h2>
+        <div class="row g-4">
+             
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ path('app_user_new_hebergeur') }}" class="text-decoration-none">
+                    <div class="hebergement-card p-4 d-flex align-items-center justify-content-center" style="min-height: 250px; border-style: dashed; border-width: 2px; opacity: 0.7;">
+                        <div class="text-center" style="color: var(--brand-gold);">
+                            <i class="bi bi-plus-circle display-4 mb-3"></i>
+                            <h3 class="card-title mb-0">Ajouter Hébergeur</h3>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            {% for member in hebergeurs %}
+                <div class="col-md-6 col-lg-4">
+                    <article class="hebergement-card p-4 text-center">
+                        <div class="d-flex justify-content-center mb-3">
+                            {{ macros.user_photo(member, 80) }}
+                        </div>
+                        <h3 class="card-title mb-0">{{ member.prenom|default('') }} {{ member.nom|default('') }}</h3>
+                        <div class="small text-white-50 mb-3">{{ member.login }}</div>
+                        <div class="mb-4">
+                            
+                        </div>
+                        
+                        <div class="d-flex justify-content-center mt-auto gap-2">
+                            <a href="{{ path('app_user_show', {'id': member.id}) }}" class="btn btn-outline-gold btn-sm rounded-0">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ path('app_user_edit', {'id': member.id}) }}" class="btn btn-outline-gold btn-sm rounded-0">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="post" action="{{ path('app_user_delete', {'id': member.id}) }}" onsubmit="return confirm('Supprimer ce membre ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ member.id) }}">
+                                <button class="btn btn-outline-gold btn-sm rounded-0">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="mb-5">
+        <h2 class="section-title">Les VIPs</h2>
+        <div class="row g-4">
+            
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ path('app_user_new_vip') }}" class="text-decoration-none">
+                    <div class="hebergement-card p-4 d-flex align-items-center justify-content-center" style="min-height: 250px; border-style: dashed; border-width: 2px; opacity: 0.7;">
+                        <div class="text-center" style="color: var(--brand-gold);">
+                            <i class="bi bi-plus-circle display-4 mb-3"></i>
+                            <h3 class="card-title mb-0">Ajouter VIP</h3>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            {% for vip in vips %}
+                <div class="col-md-6 col-lg-4">
+                    <article class="hebergement-card p-4 text-center">
+                        <div class="d-flex justify-content-center mb-3">
+                            {{ macros.user_photo(vip, 80) }}
+                        </div>
+                        <h3 class="card-title mb-0">{{ vip.prenom }} {{ vip.nom }}</h3>
+                        <div class="small text-white-50 mb-2">{{ vip.login }}</div>
+                        <p class="card-text small mb-2" style="color: var(--brand-gold);">{{ vip.fonction }} {{ vip.nationalite }}</p>
+                        
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-center gap-2 mb-3">
+                                <span class="badge bg-dark border border-warning text-warning small">
+                                    <i class="bi bi-star-fill me-1"></i>Imp: {{ vip.coefficientImportance }}
+                                </span>
+                                <span class="badge bg-dark border border-info text-info small">
+                                    {{ vip.niveauPriseEnCharge.libelle }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-center mt-auto gap-2">
+                            <a href="{{ path('app_user_show', {'id': vip.id}) }}" class="btn btn-outline-gold btn-sm rounded-0">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ path('app_user_edit', {'id': vip.id}) }}" class="btn btn-outline-gold btn-sm rounded-0">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="post" action="{{ path('app_user_delete', {'id': vip.id}) }}" onsubmit="return confirm('Supprimer ce VIP ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ vip.id) }}">
+                                <button class="btn btn-outline-gold btn-sm rounded-0">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

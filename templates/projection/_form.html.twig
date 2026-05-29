@@ -1,0 +1,24 @@
+{{ form_start(form, {'attr': {'class': 'projection-form'}}) }}
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            {{ form_label(form.debut, null, {'label_attr': {'class': 'form-label text-uppercase text-white-50', 'style': 'letter-spacing: 1px; font-size: 0.85rem;'}}) }}
+            {{ form_widget(form.debut, {'attr': {'class': 'form-control bg-dark text-white border-secondary', 'style': 'border-radius: 0;'}}) }}
+            {{ form_errors(form.debut) }}
+        </div>
+        <div class="col-md-6 mb-4">
+            {{ form_label(form.fin, null, {'label_attr': {'class': 'form-label text-uppercase text-white-50', 'style': 'letter-spacing: 1px; font-size: 0.85rem;'}}) }}
+            {{ form_widget(form.fin, {'attr': {'class': 'form-control bg-dark text-white border-secondary', 'style': 'border-radius: 0;'}}) }}
+            {{ form_errors(form.fin) }}
+        </div>
+    </div>
+
+    <div class="mb-4">
+        {{ form_label(form.seance, null, {'label_attr': {'class': 'form-label text-uppercase text-white-50', 'style': 'letter-spacing: 1px; font-size: 0.85rem;'}}) }}
+        {{ form_widget(form.seance, {'attr': {'class': 'form-select bg-dark text-white border-secondary', 'style': 'border-radius: 0;'}}) }}
+        {{ form_errors(form.seance) }}
+    </div>
+
+    <button class="btn text-uppercase mt-3 w-100" style="letter-spacing: 2px; border-radius: 0; background: var(--brand-gold); border-color: var(--brand-gold); color: var(--brand-dark); padding: 12px;">
+        <i class="bi bi-check-lg me-2"></i>{{ button_label|default('Enregistrer'|trans) }}
+    </button>
+{{ form_end(form) }}

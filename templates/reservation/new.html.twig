@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Cannes 2026 - Nouvelle Réservation'|trans }}{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a href="{{ path('app_hebergement_index') }}" class="btn btn-outline-gold">
+            <i class="bi bi-arrow-left me-2"></i> {{ 'Retour'|trans }}
+        </a>
+    </div>
+
+    {{ include('partials/_page_header.html.twig', {title: 'Réserver un Hébergement'|trans}) }}
+
+    {% if hebergement is defined and hebergement %}
+        <div class="mt-4 text-center animate-fade-in">
+            <h2 class="h5 text-white opacity-75 mb-1">{{ hebergement.nom }}</h2>
+            <p class="text-white-50 small"><i class="bi bi-geo-alt me-1 text-gold"></i>{{ hebergement.adresse }}</p>
+        </div>
+    {% endif %}
+
+    <h1 class="mb-4">{{ 'Effectuer une réservation'|trans }}</h1>
+    
+    <div class="alert alert-info bg-dark border-info text-info rounded-0 mb-4">
+        <i class="bi bi-info-circle me-2"></i>
+        {{ 'Cet hébergement est disponible du jour 1 jusqu\'au jour'|trans }} <strong>{{ hebergement.getMaxJour() }}</strong>.
+    </div>
+
+    <div class="form-container mt-5">
+        {{ include('reservation/_form.html.twig', {'button_label': 'Confirmer la réservation'|trans }) }}
+    </div>
+</div>
+
+<style>
+    .text-gold {
+        color: var(--brand-gold, #c3a343);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,271 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Method App\\Application\\Chatbot\\ChatbotService\:\:log\(\) has parameter \$context with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Application/Chatbot/ChatbotService.php
+
+		-
+			message: '#^Property App\\Application\\Chatbot\\Handler\\ProjectionByTimeHandler\:\:\$seanceRepository is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Application/Chatbot/Handler/ProjectionByTimeHandler.php
+
+		-
+			message: '#^Method App\\Application\\Chatbot\\Service\\IntentDetectionResult\:\:__construct\(\) has parameter \$allScores with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Application/Chatbot/Service/IntentDetectionResult.php
+
+		-
+			message: '#^Method App\\Application\\Chatbot\\Service\\IntentDetectionResult\:\:__construct\(\) has parameter \$candidates with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Application/Chatbot/Service/IntentDetectionResult.php
+
+		-
+			message: '#^Method App\\Application\\Chatbot\\Service\\IntentDetectionResult\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Application/Chatbot/Service/IntentDetectionResult.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: src/Application/Chatbot/Service/IntentScorer.php
+
+		-
+			message: '#^Constant App\\Application\\Chatbot\\Service\\ParameterExtractor\:\:TIME_PATTERNS is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: src/Application/Chatbot/Service/ParameterExtractor.php
+
+		-
+			message: '#^Match arm comparison between ''textual'' and ''textual'' is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: src/Application/Chatbot/Service/ParameterExtractor.php
+
+		-
+			message: '#^Method App\\Application\\Chatbot\\Service\\ParameterExtractor\:\:extractDate\(\) has parameter \$rawValues with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Application/Chatbot/Service/ParameterExtractor.php
+
+		-
+			message: '#^Method App\\Application\\Chatbot\\Service\\ParameterExtractor\:\:extractFilm\(\) has parameter \$rawValues with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Application/Chatbot/Service/ParameterExtractor.php
+
+		-
+			message: '#^Method App\\Application\\Chatbot\\Service\\ParameterExtractor\:\:extractLocation\(\) has parameter \$rawValues with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Application/Chatbot/Service/ParameterExtractor.php
+
+		-
+			message: '#^Method App\\Application\\Chatbot\\Service\\ParameterExtractor\:\:extractTime\(\) has parameter \$rawValues with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Application/Chatbot/Service/ParameterExtractor.php
+
+		-
+			message: '#^Method App\\Application\\Chatbot\\Service\\ParameterExtractor\:\:extractTimeContext\(\) has parameter \$rawValues with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Application/Chatbot/Service/ParameterExtractor.php
+
+		-
+			message: '#^Method App\\Application\\Chatbot\\Service\\ParameterExtractor\:\:extractTimeRange\(\) has parameter \$rawValues with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Application/Chatbot/Service/ParameterExtractor.php
+
+		-
+			message: '#^Method App\\Application\\Chatbot\\Service\\ParameterExtractor\:\:parseNumericDate\(\) has parameter \$matches with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Application/Chatbot/Service/ParameterExtractor.php
+
+		-
+			message: '#^Method App\\Application\\Chatbot\\Service\\ParameterExtractor\:\:parseTextualDate\(\) has parameter \$matches with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Application/Chatbot/Service/ParameterExtractor.php
+
+		-
+			message: '#^Offset 2 on array\{0\: non\-falsy\-string, 1\: numeric\-string, 2\: ''''\|\(non\-falsy\-string&numeric\-string\), 3\: numeric\-string, 4\?\: non\-falsy\-string&numeric\-string\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: src/Application/Chatbot/Service/ParameterExtractor.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between '''' and non\-falsy\-string&numeric\-string will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 3
+			path: src/Application/Chatbot/Service/ParameterExtractor.php
+
+		-
+			message: '#^Method App\\Application\\Chatbot\\Service\\ResponseBuilder\:\:buildCountResults\(\) has parameter \$context with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Application/Chatbot/Service/ResponseBuilder.php
+
+		-
+			message: '#^Method App\\Application\\Chatbot\\Service\\ResponseBuilder\:\:buildCurrentProjectionResults\(\) has parameter \$context with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Application/Chatbot/Service/ResponseBuilder.php
+
+		-
+			message: '#^Method App\\Application\\Chatbot\\Service\\ResponseBuilder\:\:buildNextProjectionResults\(\) has parameter \$context with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Application/Chatbot/Service/ResponseBuilder.php
+
+		-
+			message: '#^Method App\\Application\\Chatbot\\Service\\ResponseBuilder\:\:buildOrientationResults\(\) has parameter \$context with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Application/Chatbot/Service/ResponseBuilder.php
+
+		-
+			message: '#^Method App\\Application\\Chatbot\\Service\\ResponseBuilder\:\:buildProjectionsInRangeResults\(\) has parameter \$context with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Application/Chatbot/Service/ResponseBuilder.php
+
+		-
+			message: '#^Parameter \#1 \$staff of method App\\Entity\\Echange\:\:setStaff\(\) expects App\\Entity\\User\|null, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Controller/EchangeController.php
+
+		-
+			message: '#^Parameter \#1 \$gerant of method App\\Entity\\Hebergement\:\:setGerant\(\) expects App\\Entity\\User\|null, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/HebergementController.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\<int, int\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/DataFixtures/AppFixtures.php
+
+		-
+			message: '#^Property App\\Domain\\Film\\Entity\\Film\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Domain/Film/Entity/Film.php
+
+		-
+			message: '#^Property App\\Entity\\Action\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Action.php
+
+		-
+			message: '#^Property App\\Entity\\Casting\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Casting.php
+
+		-
+			message: '#^Property App\\Entity\\Creneau\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Creneau.php
+
+		-
+			message: '#^Property App\\Entity\\Echange\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Echange.php
+
+		-
+			message: '#^Property App\\Entity\\Hebergement\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Hebergement.php
+
+		-
+			message: '#^Property App\\Entity\\Jury\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Jury.php
+
+		-
+			message: '#^Property App\\Entity\\NiveauPriseEnCharge\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/NiveauPriseEnCharge.php
+
+		-
+			message: '#^Property App\\Entity\\Place\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Place.php
+
+		-
+			message: '#^Property App\\Entity\\Relation\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Relation.php
+
+		-
+			message: '#^Property App\\Entity\\Reservation\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Reservation.php
+
+		-
+			message: '#^Property App\\Entity\\Salle\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Salle.php
+
+		-
+			message: '#^Property App\\Entity\\Seance\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Seance.php
+
+		-
+			message: '#^Property App\\Entity\\Selection\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Selection.php
+
+		-
+			message: '#^Property App\\Entity\\Service\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Service.php
+
+		-
+			message: '#^Property App\\Entity\\TypeHebergement\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/TypeHebergement.php
+
+		-
+			message: '#^Property App\\Entity\\User\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/User.php
+
+		-
+			message: '#^Property App\\Entity\\Vip\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Vip.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''Symfony\\\\Component\\\\Dotenv\\\\Dotenv'' and ''bootEnv'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: tests/bootstrap.php

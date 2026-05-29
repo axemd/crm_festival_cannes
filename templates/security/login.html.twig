@@ -1,0 +1,66 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Connexion - Festival de Cannes'|trans }}{% endblock %}
+
+{% block body %}
+<div class="container d-flex flex-column justify-content-center align-items-center min-vh-100 py-5">
+    
+    <!-- Glassmorphism Card -->
+    <div class="p-5 w-100" style="max-width: 500px; background: rgba(var(--brand-light-rgb), 0.03); border: 1px solid rgba(var(--brand-light-rgb), 0.1); backdrop-filter: blur(10px);">
+        
+        <div class="text-center mb-5">
+            <h1 class="h2 display-font mb-3 text-white">{{ 'Espace Membre'|trans }}</h1>
+            <div style="width: 40px; height: 1px; background: var(--brand-gold); margin: 0 auto;"></div>
+        </div>
+
+        <form method="post">
+            {% if error %}
+                <div class="alert alert-danger bg-transparent text-white border-danger rounded-0 mb-4">
+                    <i class="bi bi-exclamation-circle me-2"></i>
+                    {{ error.messageKey|trans(error.messageData, 'security') }}
+                </div>
+            {% endif %}
+
+            {% if app.user %}
+                <div class="mb-4 text-white-50 text-center small">
+                    {{ 'Vous êtes connecté en tant que'|trans }} <strong class="text-white">{{ app.user.userIdentifier }}</strong>. 
+                    <a href="{{ logout_path() }}" class="text-gold text-decoration-none ms-2">{{ 'Déconnexion'|trans }}</a>
+                </div>
+            {% endif %}
+
+            <div class="mb-4">
+                <label for="username" class="form-label text-uppercase small text-white-50" style="letter-spacing: 2px; font-size: 0.7rem;">{{ 'Identifiant'|trans }}</label>
+                <input type="text" value="{{ last_username }}" name="_username" id="username" class="form-control form-control-lg bg-transparent text-white rounded-0" style="border-color: rgba(var(--brand-light-rgb), 0.2); font-size: 1rem;" autocomplete="username" required autofocus>
+            </div>
+
+            <div class="mb-5">
+                <label for="password" class="form-label text-uppercase small text-white-50" style="letter-spacing: 2px; font-size: 0.7rem;">{{ 'Mot de passe'|trans }}</label>
+                <input type="password" name="_password" id="password" class="form-control form-control-lg bg-transparent text-white rounded-0" style="border-color: rgba(var(--brand-light-rgb), 0.2); font-size: 1rem;" autocomplete="current-password" required>
+            </div>
+
+            <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+
+            <button class="btn btn-outline-light w-100 py-3 rounded-0 text-uppercase" type="submit" style="letter-spacing: 2px; font-size: 0.8rem;">
+                {{ 'Se connecter'|trans }}
+            </button>
+        </form>
+    </div>
+</div>
+
+<style>
+    .form-control:focus {
+        background-color: rgba(var(--brand-light-rgb), 0.05);
+        border-color: var(--brand-gold) !important;
+        box-shadow: 0 0 0 0.25rem rgba(var(--brand-gold-rgb), 0.25);
+        color: white;
+    }
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover, 
+    input:-webkit-autofill:focus, 
+    input:-webkit-autofill:active{
+        -webkit-box-shadow: 0 0 0 30px #1a0205 inset !important;
+        -webkit-text-fill-color: white !important;
+        transition: background-color 5000s ease-in-out 0s;
+    }
+</style>
+{% endblock %}

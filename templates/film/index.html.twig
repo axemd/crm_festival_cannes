@@ -1,0 +1,118 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Films'|trans }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .item-card {
+            background: rgba(43, 5, 10, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(195, 163, 67, 0.2);
+            border-radius: 0;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+        .item-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--brand-gold);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .card-title {
+            font-family: 'Cinzel', serif;
+            color: var(--brand-gold);
+            letter-spacing: 2px;
+            font-size: 1rem;
+        }
+        .card-text {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.85rem;
+        }
+        .btn-outline-gold {
+            background: transparent;
+            border: 1px solid var(--brand-gold);
+            color: var(--brand-gold);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.8rem;
+            padding: 0.6rem 1.2rem;
+            border-radius: 0;
+            transition: all 0.3s ease;
+        }
+        .btn-outline-gold:hover {
+            background: var(--brand-gold);
+            color: #000;
+        }
+        .badge-selection {
+            background: transparent;
+            border: 1px solid var(--brand-gold);
+            color: var(--brand-gold);
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    {{ include('partials/_page_header.html.twig', {title: 'Films'|trans}) }}
+
+    <div class="row g-4">
+        
+        <div class="col-md-6 col-lg-4">
+            <a href="{{ path('app_film_new') }}" class="text-decoration-none">
+                <div class="item-card p-4 d-flex align-items-center justify-content-center" style="min-height: 280px; border-style: dashed; border-width: 2px; opacity: 0.7;">
+                    <div class="text-center" style="color: var(--brand-gold);">
+                        <i class="bi bi-plus-circle display-4 mb-3"></i>
+                        <h3 class="card-title mb-0">{{ 'Ajouter un film'|trans }}</h3>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        {% for film in films %}
+            <div class="col-md-6 col-lg-4">
+                <article class="item-card p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <i class="bi bi-film display-5" style="color: var(--brand-gold);"></i>
+                        {% if film.selection %}
+                            <span class="badge badge-selection">{{ film.selection.libelle }}</span>
+                        {% endif %}
+                    </div>
+                    <h3 class="card-title mb-2">{{ film.titre }}</h3>
+                    <p class="card-text mb-1">
+                        <i class="bi bi-calendar3 me-1"></i> {{ film.anneeProduction }}
+                        <span class="mx-2">|</span>
+                        <i class="bi bi-clock me-1"></i> {{ film.duree }} min
+                    </p>
+                    {% if film.realisateur %}
+                        <p class="card-text small mb-3">
+                            <i class="bi bi-camera-reels me-1"></i> {{ film.realisateur.prenom }} {{ film.realisateur.nom }}
+                        </p>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-start gap-2 mt-auto">
+                        <a href="{{ path('app_film_show', {'id': film.id}) }}" class="btn btn-outline-gold btn-sm">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="{{ path('app_film_edit', {'id': film.id}) }}" class="btn btn-outline-gold btn-sm">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form method="post" action="{{ path('app_film_delete', {'id': film.id}) }}" onsubmit="return confirm('{{ 'Supprimer ce film ?'|trans }}');" style="display: inline;">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ film.id) }}">
+                            <button class="btn btn-outline-gold btn-sm">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </article>
+            </div>
+        {% else %}
+            <div class="col-12">
+                <p class="text-white-50 text-center py-4">{{ 'Aucun film trouvé'|trans }}</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

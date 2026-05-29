@@ -1,0 +1,72 @@
+<div class="hebergement-card p-5">
+{{ form_start(form) }}
+    <div class="mb-4" {{ form.type.vars.row_attr.style|default('') ? 'style="' ~ form.type.vars.row_attr.style ~ '"' : '' }}>
+        {{ form_label(form.type, 'Catégorie de l\'action', {'label_attr': {'class': 'form-label requester-info'}}) }}
+        {{ form_widget(form.type, {'attr': {'class': 'form-select'}}) }}
+        {{ form_errors(form.type) }}
+    </div>
+
+    <div class="mb-4">
+        {{ form_label(form.vip, 'VIP Concerné', {'label_attr': {'class': 'form-label requester-info'}}) }}
+        {{ form_widget(form.vip, {'attr': {'class': 'form-select'}}) }}
+        {{ form_errors(form.vip) }}
+    </div>
+
+    <div class="mb-4">
+        {{ form_label(form.contenu, 'Contenu de l\'action', {'label_attr': {'class': 'form-label requester-info'}}) }}
+        {{ form_widget(form.contenu, {'attr': {'class': 'form-control', 'rows': '4'}}) }}
+        {{ form_errors(form.contenu) }}
+    </div>
+    
+    <div class="mb-4">
+        <div class="form-check form-switch custom-switch">
+            {{ form_widget(form.effectuee, {'attr': {'class': 'form-check-input'}}) }}
+            {{ form_label(form.effectuee, 'Marquer comme terminée', {'label_attr': {'class': 'form-check-label text-white'}}) }}
+        </div>
+        {{ form_errors(form.effectuee) }}
+    </div>
+
+    <div class="mt-5 text-center">
+        <button class="btn btn-gold px-5">{{ button_label|default('Enregistrer') }}</button>
+    </div>
+{{ form_end(form) }}
+</div>
+
+<style>
+    .hebergement-card {
+        background: rgba(43, 5, 10, 0.4);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(195, 163, 67, 0.2);
+        border-radius: 0;
+        transition: all 0.3s ease;
+    }
+    .custom-switch .form-check-input:checked {
+        background-color: var(--brand-gold);
+        border-color: var(--brand-gold);
+    }
+    .custom-switch .form-check-label {
+        margin-left: 0.5rem;
+        cursor: pointer;
+    }
+    .requester-info {
+        color: var(--brand-gold);
+        font-family: 'Cinzel', serif;
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    .form-control, .form-select {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(195, 163, 67, 0.2);
+        color: #fff;
+        border-radius: 0;
+    }
+    .form-control:focus, .form-select:focus {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: var(--brand-gold);
+        color: #fff;
+        box-shadow: 0 0 0 0.25rem rgba(195, 163, 67, 0.25);
+    }
+</style>

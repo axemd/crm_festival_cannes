@@ -1,0 +1,6 @@
+<form method="post" action="{{ path('app_selection_delete', {'id': selection.id}) }}" onsubmit="return confirm('{{ 'Êtes-vous sûr de vouloir supprimer cette sélection ?'|trans }}');" style="display: inline;">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ selection.id) }}">
+    <button class="btn btn-outline-danger text-uppercase" style="letter-spacing: 2px; border-radius: 0;">
+        <i class="bi bi-trash me-2"></i>{{ 'Supprimer'|trans }}
+    </button>
+</form>

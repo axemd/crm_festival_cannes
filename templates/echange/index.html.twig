@@ -1,0 +1,788 @@
+{% extends 'base.html.twig' %}
+{% import "partials/_macros.html.twig" as macros %}
+
+{% block title %}Messagerie | Festival de Cannes
+{% endblock %}
+
+{% block body %}
+	<div class="messaging-container">
+		<div
+			class="messaging-wrapper">
+			<!-- Sidebar: Liste des discussions -->
+			<div class="sidebar-container sidebar-glass border-end border-gold-subtle">
+				<div class="p-4 border-bottom border-gold-subtle">
+					<a href="{{ path('app_echange_new') }}" class="btn btn-gold w-100 d-flex align-items-center justify-content-center py-2" style="font-size: 0.9rem;">
+						<i class="bi bi-pencil-square me-2"></i>
+						<span>Nouveau message</span>
+					</a>
+				</div>
+
+				<div id="discussion-sidebar" class="flex-grow-1 overflow-auto custom-scrollbar">
+					<div class="list-group list-group-flush">
+						{% for item in discussions %}
+							{% set contact = item.contact %}
+							{% set last = item.lastMessage %}
+							<a href="{{ path('app_echange_index', {contactId: contact.id}) }}" class="discussion-item {{ selectedContact and selectedContact.id == contact.id ? 'active' : '' }}">
+								<div class="d-flex w-100 justify-content-between align-items-center">
+									<div class="d-flex align-items-center">
+										<div class="avatar-discussion-wrapper">
+											{{ macros.user_photo(contact, 48) }}
+										</div>
+										<div class="ms-3">
+											<h6 class="mb-0 text-white fw-bold discussion-name">{{ contact.prenom }}
+												{{ contact.nom }}</h6>
+											<p class="mb-0 small text-white-50 text-truncate discussion-preview" style="max-width: 150px;">
+												{{ last.expediteur == app.user ? 'Vous : ' : '' }}{{ last.contenu }}
+											</p>
+										</div>
+									</div>
+									<small class="text-gold-light opacity-75">
+										{{ last.date ? last.date|date('d/m') : '' }}
+									</small>
+								</div>
+							</a>
+						{% else %}
+							<div class="p-5 text-center text-white-50">
+								<i class="bi bi-chat-left-dots display-4 mb-3 d-block opacity-25"></i>
+								<p>Aucune discussion.</p>
+							</div>
+						{% endfor %}
+					</div>
+				</div>
+			</div>
+
+			<!-- Main Content: Fenêtre de Chat -->
+			<div class="chat-main-window d-flex flex-column">
+				{% if selectedContact %}
+					<!-- Chat Header / Actions Header -->
+					<div class="chat-header p-4 border-bottom border-gold-subtle d-flex justify-content-between align-items-center glass-header">
+						<div
+							class="d-flex align-items-center">
+							
+							<a href="{{ path('app_echange_index') }}" class="btn btn-link text-white p-0 me-3 d-md-none mobile-back-btn" title="Retour à la liste">
+								<i class="bi bi-arrow-left fs-4"></i>
+							</a>
+							<div class="avatar-header-wrapper me-3">
+								{{ macros.user_photo(selectedContact, 50) }}
+							</div>
+							<div>
+								<h5 class="mb-0 text-white fw-bold">{{ selectedContact.prenom }}
+									{{ selectedContact.nom }}</h5>
+								<span class="badge-role">{{ selectedContact.roles[0]|replace({'ROLE_': ''})|capitalize }}</span>
+							</div>
+						</div>
+
+						<!-- Actions Sidebar Toggle / Preview -->
+						{% if is_granted('ROLE_STAFF') %}
+							<button class="btn btn-outline-gold btn-sm d-flex align-items-center gap-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#actionsSidebar" aria-controls="actionsSidebar">
+								<i class="bi bi-list-check fs-5"></i>
+								<span class="d-none d-md-inline">Actions ({{ actions|length }})</span>
+							</button>
+						{% endif %}
+					</div>
+
+					<!-- Chat Messages Area -->
+					<div id="chat-messages" class="chat-messages-scroll flex-grow-1 p-5 chat-bg custom-scrollbar">
+						<div class="d-flex flex-column gap-4">
+							{% for echange in thread %}
+								{% set isMe = echange.expediteur == app.user %}
+								<div class="message-wrapper {{ isMe ? 'me' : 'other' }}">
+									<div class="message-bubble">
+										<div class="message-content">
+											{{ echange.contenu|nl2br }}
+										</div>
+										<div class="message-meta">
+											<span>{{ echange.date|date('H:i') }}</span>
+											{% if isMe %}
+												<i class="bi bi-check2-all ms-1 text-gold"></i>
+											{% endif %}
+										</div>
+									</div>
+								</div>
+							{% endfor %}
+							<div id="chat-bottom"></div>
+						</div>
+					</div>
+
+					<!-- Chat Input Area -->
+					<div class="chat-input-area p-4 border-top border-gold-subtle glass-header">
+						<form action="{{ path('app_echange_send') }}" method="post" class="chat-input-wrapper">
+							<input type="hidden" name="destinataire_id" value="{{ selectedContact.id }}">
+							<input type="hidden" name="_token" value="{{ csrf_token('message_send') }}">
+							<div class="input-group">
+								<input type="text" name="contenu" id="message-input" class="form-control custom-input" placeholder="Écrivez votre message..." required autocomplete="off">
+								<button type="submit" class="btn-send-message">
+									<i class="bi bi-send-fill text-dark"></i>
+								</button>
+							</div>
+						</form>
+					</div>
+				{% else %}
+					<!-- Empty State -->
+					<div class="h-100 d-flex flex-column align-items-center justify-content-center text-center p-5">
+						<div class="empty-state-icon">
+							<i class="bi bi-envelope-paper"></i>
+						</div>
+						<h2 class="display-font text-white mb-3">Votre Messagerie</h2>
+						<p class="text-white-50 mx-auto mb-4" style="max-width: 400px;">
+							Consultez vos échanges privés ou initiez une nouvelle conversation avec les membres du Festival.
+						</p>
+						<a href="{{ path('app_echange_new') }}" class="btn btn-gold px-5 py-3">
+							<i class="bi bi-plus-lg me-2"></i>Nouveau Message
+						</a>
+					</div>
+				{% endif %}
+			</div>
+
+			{% if selectedContact %}
+				<!-- Actions Sidebar (Offcanvas) -->
+				{% if is_granted('ROLE_STAFF') %}
+					<div class="offcanvas offcanvas-end actions-sidebar-glass text-white border-start border-gold-subtle" tabindex="-1" id="actionsSidebar" aria-labelledby="actionsSidebarLabel">
+						<div class="offcanvas-header border-bottom border-gold-subtle p-4">
+							<h5 class="offcanvas-title display-font text-gold-light" id="actionsSidebarLabel">
+								<i class="bi bi-journal-check me-2"></i>Actions Discussion
+							</h5>
+							<button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+						</div>
+						<div
+							class="offcanvas-body p-4 custom-scrollbar">
+
+							<!-- Add Action Form -->
+							<div class="mb-5">
+								<h6 class="text-white-50 small text-uppercase fw-bold mb-3 ls-1">Nouvelle Action</h6>
+								<form action="{{ path('app_action_create_in_discussion') }}" method="post" class="action-global-form">
+									<input type="hidden" name="contactId" value="{{ selectedContact.id }}">
+									<div class="mb-2">
+										<textarea name="contenu" class="form-control" rows="3" placeholder="Décrivez la tâche à effectuer précisément..." required></textarea>
+									</div>
+									<button type="submit" class="btn btn-gold w-100 d-flex align-items-center justify-content-center gap-2">
+										<i class="bi bi-plus-lg"></i>
+										Ajouter l'Action
+									</button>
+								</form>
+							</div>
+
+							<div class="actions-list">
+								<h6 class="text-white-50 small text-uppercase fw-bold mb-3 ls-1">À Faire / Effectuées</h6>
+								{% for action in actions %}
+									<div class="action-item-card-global mb-3 {{ action.effectuee ? 'is-done' : 'is-pending' }}">
+										<div class="d-flex align-items-start gap-3">
+											<div class="action-status-bullet mt-1">
+												{% if action.effectuee %}
+													<i class="bi bi-check-circle-fill text-success"></i>
+												{% else %}
+													<i class="bi bi-hourglass-split text-gold-light"></i>
+												{% endif %}
+											</div>
+											<div class="flex-grow-1">
+												<div class="action-text mb-2">{{ action.contenu }}</div>
+												<div class="d-flex justify-content-between align-items-center">
+													<span class="action-meta-date small opacity-50">
+														{{ action.dateCreation|date('d/m H:i') }}
+													</span>
+													<div class="d-flex align-items-center gap-2">
+														{% if not action.effectuee and app.user.isStaff() %}
+															<form action="{{ path('app_action_toggle', {id: action.id, from: 'echange'}) }}" method="post" class="m-0">
+																<input type="hidden" name="contactId" value="{{ selectedContact.id }}">
+																<button type="submit" class="btn btn-gold-outline btn-xs py-1 px-2 border-0">
+																	Fait
+																</button>
+															</form>
+														{% elseif action.effectuee %}
+															<span class="action-done-by small text-success opacity-75">
+																✔
+																{{ action.staff.prenom|default('Staff') }}
+															</span>
+														{% endif %}
+
+														{% if app.user.isStaff() %}
+															<div class="d-flex gap-1 ms-1">
+																<a href="{{ path('app_action_edit', {id: action.id, from: 'echange', contactId: selectedContact.id}) }}" class="btn btn-link p-0 text-white-50 hover-opacity-100" title="Modifier">
+																	<i class="bi bi-pencil-square" style="font-size: 0.85rem;"></i>
+																</a>
+																<form method="post" action="{{ path('app_action_delete', {id: action.id, from: 'echange', contactId: selectedContact.id}) }}" onsubmit="return confirm('Supprimer cette action ?');" class="m-0">
+																	<input type="hidden" name="_token" value="{{ csrf_token('delete' ~ action.id) }}">
+																	<button class="btn btn-link p-0 text-white-50 hover-opacity-100" title="Supprimer">
+																		<i class="bi bi-trash" style="font-size: 0.85rem;"></i>
+																	</button>
+																</form>
+															</div>
+														{% endif %}
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								{% else %}
+									<div class="text-center py-5 opacity-25">
+										<i class="bi bi-check2-all display-4 d-block mb-3"></i>
+										<p>Aucune action en cours.</p>
+									</div>
+								{% endfor %}
+							</div>
+						</div>
+					</div>
+				{% endif %}
+			{% endif %}
+		</div>
+	</div>
+
+	<style>
+	/* ============================================
+       CSS VARIABLES & DESIGN TOKENS
+       ============================================ */:root
+	{
+		--gold-glow: rgba(195, 163, 67, 0.4);
+		--glass-bg: rgba(255, 255, 255, 0.05);
+		--border-gold: rgba(195, 163, 67, 0.3);
+	}
+
+	/* ============================================
+       BASE LAYOUT - DESKTOP FIRST (≥992px)
+       ============================================ */
+
+	/* Hide global elements that cause overflow */
+	.footer {
+		display: none !important;
+	}
+
+	body {
+		overflow: hidden !important; /* Lock the viewport */
+	}
+
+	.messaging-container {
+		padding: 20px;
+		height: calc(100vh - 120px);
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.messaging-wrapper {
+		display: flex;
+		flex: 1;
+		min-height: 0;
+		background: rgba(0, 0, 0, 0.2);
+		border: 1px solid var(--border-gold);
+		border-radius: 20px;
+		overflow: hidden;
+		box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+	}
+
+	.sidebar-container {
+		width: 320px;
+		flex-shrink: 0;
+		display: flex;
+		flex-direction: column;
+		background: rgba(43, 5, 10, 0.98);
+		backdrop-filter: blur(15px);
+	}
+
+	.sidebar-glass {
+		background: rgba(43, 5, 10, 0.95);
+		backdrop-filter: blur(15px);
+	}
+
+	.chat-main-window {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		background: rgba(0, 0, 0, 0.2);
+	}
+
+	.chat-messages-scroll {
+		overflow-y: auto;
+		min-height: 0; /* CRITICAL for flex scrolling */
+		flex: 1;
+	}
+
+
+	.border-gold-subtle {
+		border-color: var(--border-gold) !important;
+	}
+
+	.text-gold-light {
+		color: #e2d1a3;
+	}
+
+	/* Avatars override from macro */
+	.avatar-discussion-wrapper img,
+	.avatar-discussion-wrapper div {
+		border-radius: 12px !important;
+		box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3) !important;
+	}
+
+	.avatar-header-wrapper img,
+	.avatar-header-wrapper div {
+		border-radius: 15px !important;
+		box-shadow: 0 8px 25px rgba(195, 163, 67, 0.2) !important;
+	}
+
+	/* Sidebar Items */
+	.discussion-item {
+		padding: 1.25rem 1.5rem;
+		text-decoration: none;
+		transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+		border-left: 4px solid transparent;
+		background: transparent;
+		display: block;
+	}
+
+	.discussion-item:hover {
+		background: rgba(255, 255, 255, 0.05);
+		border-left-color: rgba(195, 163, 67, 0.5);
+	}
+
+	.discussion-item.active {
+		background: rgba(195, 163, 67, 0.1);
+		border-left-color: var(--brand-gold);
+	}
+
+	.discussion-name {
+		letter-spacing: 0.5px;
+	}
+
+	/* Chat Elements */
+	.glass-header {
+		background: rgba(43, 5, 10, 0.6);
+		backdrop-filter: blur(10px);
+	}
+
+	/* Message Input */
+	.chat-input-wrapper {
+		background: rgba(255, 255, 255, 0.08);
+		border: 1px solid var(--border-gold);
+		border-radius: 12px;
+		padding: 4px;
+		transition: all 0.3s;
+	}
+
+	.chat-input-wrapper:focus-within {
+		background: rgba(255, 255, 255, 0.12);
+		border-color: var(--brand-gold);
+		box-shadow: 0 0 15px rgba(195, 163, 67, 0.1);
+	}
+
+	.custom-input {
+		background: transparent !important;
+		border: none !important;
+		color: white !important;
+		box-shadow: none !important;
+		padding: 12px 15px !important;
+		max-height: 200px;
+	}
+
+	.custom-input::placeholder {
+		color: rgba(255, 255, 255, 0.4);
+	}
+
+	.btn-send-message {
+		width: 44px;
+		height: 44px;
+		background: var(--brand-gold);
+		border: none;
+		border-radius: 10px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		margin: 2px;
+		transition: all 0.3s;
+	}
+
+	.btn-send-message:hover {
+		transform: scale(1.05);
+		background: #e2d1a3;
+	}
+
+	.badge-role {
+		padding: 4px 12px;
+		background: rgba(255, 255, 255, 0.08);
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		border-radius: 20px;
+		font-size: 0.75rem;
+		color: var(--brand-gold);
+		text-transform: uppercase;
+		letter-spacing: 1px;
+	}
+
+	.chat-bg {
+		background-color: transparent;
+		position: relative;
+	}
+
+	.message-wrapper {
+		display: flex;
+		margin-bottom: 24px;
+	}
+
+	.message-wrapper.me {
+		justify-content: flex-end;
+	}
+
+	.message-bubble {
+		max-width: 70%;
+		padding: 1.25rem;
+		position: relative;
+		transition: transform 0.2s;
+	}
+
+	.message-wrapper.me .message-bubble {
+		background: linear-gradient(135deg, var(--brand-gold) 0%, #b38f38 100%);
+		color: #1a0306;
+		border-radius: 20px 20px 2px 20px;
+		box-shadow: 0 10px 30px rgba(195, 163, 67, 0.15);
+	}
+
+	.message-wrapper.other .message-bubble {
+		background: rgba(255, 255, 255, 0.12);
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		backdrop-filter: blur(5px);
+		color: var(--brand-light);
+		border-radius: 20px 20px 20px 2px;
+	}
+
+	.message-content {
+		font-size: 1.05rem;
+		line-height: 1.6;
+	}
+
+	.message-meta {
+		margin-top: 10px;
+		font-size: 0.75rem;
+		opacity: 0.7;
+		font-weight: bold;
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+	}
+
+	/* Scrollbar Styling */
+	.custom-scrollbar::-webkit-scrollbar {
+		width: 8px;
+	}
+	.custom-scrollbar::-webkit-scrollbar-track {
+		background: rgba(0, 0, 0, 0.1);
+	}
+	.custom-scrollbar::-webkit-scrollbar-thumb {
+		background: rgba(195, 163, 67, 0.3);
+		border-radius: 4px;
+	}
+	.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+		background: rgba(195, 163, 67, 0.5);
+	}
+
+	/* Actions Styling */
+	.message-actions-list {
+		border-top: 1px solid rgba(255, 255, 255, 0.1);
+		padding-top: 15px;
+	}
+
+	.action-item-card {
+		background: rgba(0, 0, 0, 0.2);
+		border-radius: 12px;
+		padding: 10px 12px;
+		margin-bottom: 8px;
+		font-size: 0.9rem;
+		border: 1px solid transparent;
+		transition: all 0.3s;
+	}
+
+	.message-wrapper.me .action-item-card {
+		background: rgba(0, 0, 0, 0.15);
+		color: #1a0306;
+	}
+
+	.action-item-card.is-done {
+		/* background: rgba(25, 135, 84, 0.1); */
+		opacity: 0.8;
+	}
+
+	.action-item-card.is-pending {
+		border-color: rgba(195, 163, 67, 0.2);
+	}
+
+	.action-task-text {
+		font-weight: 500;
+		line-height: normal;
+	}
+
+	.action-completion-meta {
+		font-size: 0.72rem;
+		opacity: 0.6;
+		margin-top: 4px;
+		font-style: italic;
+	}
+
+	.btn-action-mark-done {
+		background: var(--brand-gold);
+		color: #1a0306;
+		border: none;
+		padding: 4px 12px;
+		border-radius: 6px;
+		font-size: 0.75rem;
+		font-weight: 600;
+		transition: all 0.2s;
+	}
+
+	.btn-action-mark-done:hover {
+		background: #fff;
+		transform: translateY(-1px);
+	}
+
+	.action-mini-form .form-control {
+		background: rgba(0, 0, 0, 0.2) !important;
+		border: 1px solid rgba(195, 163, 67, 0.3) !important;
+		color: white !important;
+	}
+
+	.message-wrapper.me .action-mini-form .form-control {
+		background: rgba(255, 255, 255, 0.2) !important;
+		border-color: rgba(0, 0, 0, 0.2) !important;
+		color: #1a0306 !important;
+	}
+
+	.message-wrapper.me .action-mini-form .form-control::placeholder {
+		color: rgba(0, 0, 0, 0.5);
+	}
+
+	.hover-opacity-100:hover {
+		opacity: 1 !important;
+	}
+
+	.message-wrapper.me .btn-link {
+		color: #1a0306 !important;
+	}
+
+	.message-wrapper.other .btn-link {
+		color: var(--brand-gold) !important;
+	}
+
+	/* Actions Sidebar & Global Cards */
+	.actions-sidebar-glass {
+		background: rgba(43, 5, 10, 0.98) !important;
+		backdrop-filter: blur(20px);
+		width: 350px !important;
+	}
+
+	.btn-gold-outline {
+		color: var(--brand-gold);
+		border: 1px solid var(--brand-gold);
+		background: transparent;
+		transition: all 0.3s;
+	}
+
+	.btn-gold-outline:hover {
+		background: var(--brand-gold);
+		color: #1a0306;
+	}
+
+	.action-item-card-global {
+		background: rgba(255, 255, 255, 0.05);
+		border: 1px solid rgba(195, 163, 67, 0.15);
+		border-radius: 12px;
+		padding: 15px;
+		transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+	}
+
+	.action-item-card-global:hover {
+		background: rgba(255, 255, 255, 0.08);
+		border-color: rgba(195, 163, 67, 0.3);
+	}
+
+	.action-item-card-global.is-done {
+		opacity: 0.6;
+		border-color: rgba(25, 135, 84, 0.2);
+	}
+
+	.action-text {
+		font-size: 0.95rem;
+		font-weight: 500;
+		line-height: 1.4;
+	}
+
+	.ls-1 {
+		letter-spacing: 1px;
+	}
+
+	.action-global-form .form-control {
+		background: rgba(255, 255, 255, 0.05) !important;
+		border: 1px solid var(--border-gold) !important;
+		color: white !important;
+		padding: 10px 15px;
+	}
+
+	/* Mobile back button */
+	.mobile-back-btn {
+		transition: transform 0.2s;
+	}
+
+	.mobile-back-btn:hover {
+		transform: translateX(-3px);
+	}
+
+	/* ============================================
+       TABLET BREAKPOINT (768px - 991px)
+       ============================================ */
+	@media(max-width: 991px) and(min-width: 768px) {
+		.sidebar-container {
+			width: 280px;
+		}
+
+		.discussion-item {
+			padding: 1rem 1.25rem;
+		}
+
+		.discussion-preview {
+			max-width: 120px !important;
+		}
+
+		.message-bubble {
+			max-width: 80% !important;
+		}
+
+		.chat-messages-scroll {
+			padding: 2rem !important;
+		}
+	}
+
+	/* ============================================
+       MOBILE BREAKPOINT (≤767px)
+       ============================================ */
+	@media(max-width: 767px) {
+		/* Container adjustments */
+		.messaging-container {
+			padding: 0;
+			height: calc(100vh - 140px);
+		}
+
+		.messaging-wrapper {
+			border-radius: 0;
+			border-left: none;
+			border-right: none;
+		}
+
+		/* Mobile: Show sidebar ONLY when no contact selected */
+		{% if not selectedContact %}
+			.sidebar-container {
+				width: 100%;
+				display: flex;
+			}
+
+			.chat-main-window {
+				display: none !important;
+			}
+		{% else %}
+			/* Mobile: Show chat ONLY when contact selected */
+			.sidebar-container {
+				display: none;
+			}
+
+			.chat-main-window {
+				display: flex;
+			}
+		{% endif %}
+
+		/* Message bubbles - wider on mobile */
+		.message-bubble {
+			max-width: 90% !important;
+		}
+
+		/* Reduced padding for mobile */
+		.chat-messages-scroll {
+			padding: 1.5rem !important;
+		}
+
+		.chat-header {
+			padding: 1rem !important;
+		}
+
+		.chat-input-area {
+			padding: 1rem !important;
+		}
+
+		/* Full width button */
+		.btn-gold {
+			width: 100% !important;
+		}
+
+		/* Discussion items on mobile */
+		.discussion-item {
+			padding: 1rem 1.25rem;
+		}
+
+		/* Offcanvas sidebar narrower on mobile */
+		.actions-sidebar-glass {
+			width: 90vw !important;
+			max-width: 350px !important;
+		}
+	}
+</style>
+
+<script>
+	const setupMessagingScroll = () => {
+const chatMessages = document.getElementById('chat-messages');
+const chatBottom = document.getElementById('chat-bottom');
+const sidebar = document.getElementById('discussion-sidebar');
+const SCROLL_KEY = 'messaging_sidebar_scroll';
+
+// 1. Restore Sidebar Scroll
+if (sidebar) {
+const savedPos = sessionStorage.getItem(SCROLL_KEY);
+if (savedPos) {
+sidebar.scrollTop = parseInt(savedPos, 10);
+}
+}
+
+// 2. Chat Auto-scroll
+const scrollToBottom = () => {
+if (chatBottom) {
+chatBottom.scrollIntoView({behavior: 'instant', block: 'end'});
+} else if (chatMessages) {
+chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+};
+
+scrollToBottom();
+
+// Focus input
+const messageInput = document.getElementById('message-input');
+if (messageInput) {
+messageInput.focus();
+}
+
+// Re-scroll after images/resources are fully loaded
+window.addEventListener('load', scrollToBottom, {once: true});
+};
+
+// Save scroll before Turbo visit
+const saveScroll = () => {
+const sidebar = document.getElementById('discussion-sidebar');
+if (sidebar) {
+sessionStorage.setItem('messaging_sidebar_scroll', sidebar.scrollTop);
+}
+};
+
+document.addEventListener('turbo:before-visit', saveScroll);
+document.addEventListener('turbo:load', setupMessagingScroll);
+document.addEventListener('turbo:render', setupMessagingScroll);
+
+// Persistent Sidebar Logic
+document.addEventListener('turbo:load', () => {
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('actionsOpen')) {
+const sidebarEl = document.getElementById('actionsSidebar');
+if (sidebarEl) {
+const offcanvas = new bootstrap.Offcanvas(sidebarEl);
+offcanvas.show();
+}
+}
+});
+
+// Initial load fallback
+if (document.readyState === 'complete') {
+setupMessagingScroll();
+} else {
+window.addEventListener('load', setupMessagingScroll);
+}
+</script>{% endblock %}

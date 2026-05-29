@@ -1,0 +1,110 @@
+{
+  "search_projection_by_film": [
+    "Ou passe le film Avatar ?",
+    "Quand passe le film Inception ?",
+    "Je cherche les seances de Parasite",
+    "A quelle heure est projete le film Dune ?",
+    "Montre-moi les projections du film Titanic",
+    "Dans quelle salle passe Interstellar ?",
+    "Je veux les horaires du film La Haine",
+    "Quelles seances sont prevues pour Pulp Fiction ?",
+    "Le film Joker passe quand ?",
+    "Quel est le prochain horaire pour le film Amelie ?"
+  ],
+  "search_projection_by_timeslot": [
+    "Quel film passe a 14h exactement ?",
+    "Y a-t-il une seance a 20h30 ?",
+    "Que peut-on voir entre 10h et 12h ?",
+    "Quels films sont prevus ce soir ?",
+    "Quelles projections apres 18h ?",
+    "Quels films avant 11h demain ?",
+    "Je veux les projections de cet apres-midi",
+    "Qu'est-ce qui passe a 16h ?",
+    "Donne-moi les films entre 19h et 22h",
+    "Quels films passent ce matin ?"
+  ],
+  "search_projection_by_location": [
+    "Quels films passent dans la salle Debussy ?",
+    "Donne-moi les projections dans la salle Lumiere demain",
+    "Programme de la salle Bazin aujourd'hui",
+    "Quelles seances ont lieu dans la salle Grand Theatre ?",
+    "Montre-moi les films prevus dans la salle Debussy",
+    "Y a-t-il des projections dans la salle Agnes Varda ?",
+    "Quels films sont programmes en salle Lumiere ce soir ?",
+    "Planning de la salle Claude Debussy demain",
+    "Je veux la liste des projections de la salle Bunuel",
+    "Que passe-t-il dans la salle du Soixantieme ?"
+  ],
+  "get_day_program": [
+    "Programme complet de demain",
+    "Donne-moi tout le planning de la journee",
+    "Vue d'ensemble de toutes les seances du 20 mai",
+    "Affiche la programmation complete de lundi",
+    "Je veux l'integralite du programme d'aujourd'hui",
+    "Calendrier complet du festival pour le 22 mai",
+    "Recapitulatif global de la journee de vendredi",
+    "Programme entier du 18 mai du debut a la fin",
+    "Tout ce qui est prevu pour la journee de mercredi",
+    "Liste complete de toutes les projections de demain"
+  ],
+  "get_current_projection": [
+    "Qu'est-ce qui passe en ce moment ?",
+    "Que se passe-t-il maintenant ?",
+    "Film en cours actuellement",
+    "Y a-t-il une projection en ce moment ?",
+    "Quelles projections sont en cours ?",
+    "Que peut-on voir maintenant ?",
+    "Il y a un film en ce moment ?",
+    "Qu'est-ce qui est diffuse actuellement ?",
+    "Quels films passent en ce moment ?",
+    "Il se passe quoi maintenant ?"
+  ],
+  "get_next_projection": [
+    "Quelle est la prochaine projection ?",
+    "Quel film passe ensuite ?",
+    "Prochain film",
+    "Prochaine seance",
+    "Quand est la prochaine projection ?",
+    "Qu'est-ce qui passe bientot ?",
+    "Quel film va passer apres ?",
+    "La seance suivante c'est quoi ?",
+    "C'est quoi le prochain film ?",
+    "Il y a quoi apres ?"
+  ],
+  "count_projections": [
+    "Combien de films sont prevus aujourd'hui ?",
+    "Combien de projections demain ?",
+    "Nombre de seances programmees ce soir",
+    "Combien de films reste-t-il a voir ?",
+    "Il y a combien de projections en tout ?",
+    "Combien de seances le 20 mai ?",
+    "Total de projections prevues demain",
+    "Combien de films passent ce soir ?",
+    "Quel est le nombre de projections aujourd'hui ?",
+    "Combien de seances sont prevues demain ?"
+  ],
+  "orientation_help": [
+    "Ou se trouve la salle Debussy ?",
+    "Comment me rendre a la salle Lumiere ?",
+    "Quel chemin pour aller a la salle Bazin ?",
+    "Ou dois-je aller pour la projection de 18h ?",
+    "Plan d'acces pour la salle Grand Theatre",
+    "Je cherche comment acceder a la salle Debussy",
+    "Itineraire vers la salle Lumiere",
+    "Dans quelle direction se trouve la salle Bazin ?",
+    "Comment trouver l'entree de la salle Debussy ?",
+    "Quel est le chemin le plus court vers la salle Bazin ?"
+  ],
+  "help": [
+    "Aide",
+    "Help",
+    "Comment ca marche ?",
+    "Que puis-je te demander ?",
+    "Comment utiliser le chatbot ?",
+    "Quelles sont tes fonctionnalites ?",
+    "Comment fonctionne le chatbot ?",
+    "Qu'est-ce que tu peux faire ?",
+    "A quoi sers-tu ?",
+    "Montre-moi ce que tu peux faire"
+  ]
+}

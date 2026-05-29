@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Film'|trans }} - {{ film.titre }}{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            {{ include('partials/_page_header.html.twig', {title: film.titre}) }}
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="mb-4" style="background: rgba(var(--brand-light-rgb), 0.03); border: 1px solid rgba(var(--brand-light-rgb), 0.1); backdrop-filter: blur(10px); padding: 30px;">
+                <h5 class="text-uppercase mb-4" style="color: var(--brand-gold); letter-spacing: 2px; font-size: 0.9rem;">{{ 'Informations'|trans }}</h5>
+
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-white-50 text-uppercase" style="letter-spacing: 1px; font-size: 0.85rem;">{{ 'Sélection'|trans }}</div>
+                    <div class="col-sm-8">
+                        {% if film.selection %}
+                            <a href="{{ path('app_selection_show', {'id': film.selection.id}) }}" class="badge bg-transparent border text-white text-decoration-none" style="border-color: var(--brand-gold) !important; border-radius: 0;">
+                                {{ film.selection.libelle }}
+                            </a>
+                        {% else %}
+                            <span class="text-white-50">{{ 'Non classé'|trans }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-white-50 text-uppercase" style="letter-spacing: 1px; font-size: 0.85rem;">{{ 'Réalisateur'|trans }}</div>
+                    <div class="col-sm-8 text-white">
+                        {% if film.realisateur %}
+                            {{ film.realisateur.prenom }} {{ film.realisateur.nom }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-white-50 text-uppercase" style="letter-spacing: 1px; font-size: 0.85rem;">{{ 'Année de production'|trans }}</div>
+                    <div class="col-sm-8 text-white">{{ film.anneeProduction }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-white-50 text-uppercase" style="letter-spacing: 1px; font-size: 0.85rem;">{{ 'Année de sortie'|trans }}</div>
+                    <div class="col-sm-8 text-white">{{ film.anneeSortie }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-white-50 text-uppercase" style="letter-spacing: 1px; font-size: 0.85rem;">{{ 'Durée'|trans }}</div>
+                    <div class="col-sm-8 text-white">{{ film.duree }} min</div>
+                </div>
+
+                <hr style="border-color: rgba(195, 163, 67, 0.3);">
+
+                <h5 class="text-uppercase mb-3 mt-4" style="color: var(--brand-gold); letter-spacing: 2px; font-size: 0.9rem;">{{ 'Synopsis'|trans }}</h5>
+                <p class="text-white-50 mb-0">{{ film.synopsis }}</p>
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{{ path('app_film_index') }}" class="btn btn-outline-light text-uppercase" style="letter-spacing: 2px; border-radius: 0;">
+                    <i class="bi bi-arrow-left me-2"></i>{{ 'Retour à la liste'|trans }}
+                </a>
+                <a href="{{ path('app_film_edit', {'id': film.id}) }}" class="btn btn-outline-warning text-uppercase" style="letter-spacing: 2px; border-radius: 0;">
+                    <i class="bi bi-pencil me-2"></i>{{ 'Modifier'|trans }}
+                </a>
+                {{ include('film/_delete_form.html.twig') }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

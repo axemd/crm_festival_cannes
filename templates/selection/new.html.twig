@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Nouvelle sélection'|trans }}{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            {{ include('partials/_page_header.html.twig', {title: 'Nouvelle sélection'}) }}
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            <div style="background: rgba(var(--brand-light-rgb), 0.03); border: 1px solid rgba(var(--brand-light-rgb), 0.1); backdrop-filter: blur(10px); padding: 30px;">
+                {{ include('selection/_form.html.twig', {'button_label': 'Créer'|trans}) }}
+            </div>
+
+            <div class="mt-4 text-center">
+                <a href="{{ path('app_selection_index') }}" class="btn btn-outline-light text-uppercase" style="letter-spacing: 2px; border-radius: 0;">
+                    <i class="bi bi-arrow-left me-2"></i>{{ 'Retour à la liste'|trans }}
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

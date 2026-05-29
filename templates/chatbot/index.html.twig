@@ -1,0 +1,252 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Chatbot - Festival de Cannes{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    /* Full Page integrated design */
+    .chatbot-wrapper {
+        min-height: calc(100vh - 120px); /* Adjust for header */
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding-bottom: 2rem;
+        position: relative;
+    }
+
+    .background-decoration {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-family: 'Cinzel', serif;
+        font-size: 10vw;
+        color: rgba(255, 255, 255, 0.03);
+        pointer-events: none;
+        z-index: 0;
+        text-align: center;
+        width: 100%;
+    }
+
+    .chatbot-layout {
+        width: 100%;
+        max-width: 1320px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+        position: relative;
+        z-index: 1;
+        align-items: start;
+    }
+
+    .chat-interface {
+        min-width: 0;
+    }
+
+    /* Messages Area */
+    .chat-messages {
+        height: 60vh;
+        overflow-y: auto;
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        /* Scrollbar styling - hidden */
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .chat-messages::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* Message Bubbles */
+    .message {
+        display: flex;
+        flex-direction: column;
+        max-width: 80%;
+        animation: fadeIn 0.3s ease-out;
+    }
+
+    .message.user {
+        align-self: flex-end;
+        align-items: flex-end;
+    }
+
+    .message.bot {
+        align-self: flex-start;
+        align-items: flex-start;
+    }
+
+    .message-bubble {
+        padding: 1rem 1.5rem;
+        border-radius: 16px;
+        font-size: 1.1rem;
+        line-height: 1.6;
+        position: relative;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .message.bot .message-bubble {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: var(--brand-light) !important;
+        border-bottom-left-radius: 2px;
+    }
+
+    .message.user .message-bubble {
+        background: linear-gradient(135deg, var(--brand-gold), #9e8233);
+        color: #1a0508 !important; /* contrast text */
+        border-bottom-right-radius: 2px;
+        font-weight: 500;
+    }
+
+    .message-time {
+        font-size: 0.75rem;
+        margin-top: 0.5rem;
+        opacity: 0.6;
+        font-family: 'Cinzel', serif;
+    }
+
+    /* Input Area */
+    .input-area {
+        margin-top: 1rem;
+        background: rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px);
+        padding: 1rem;
+        border-radius: 20px;
+        display: flex;
+        gap: 1rem;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+
+    .chat-input {
+        flex: 1;
+        background: transparent;
+        border: none;
+        color: white;
+        font-size: 1.1rem;
+        padding: 0.5rem;
+        outline: none;
+        font-family: 'Lato', sans-serif;
+    }
+
+    .chat-input::placeholder {
+        color: rgba(255, 255, 255, 0.4);
+    }
+
+    .send-btn {
+        background: var(--brand-gold);
+        color: #1a0508;
+        border: none;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 0.2s, background 0.2s;
+    }
+
+    .send-btn:hover {
+        transform: scale(1.1);
+        background: #dbc063;
+    }
+
+    /* Suggestions */
+    .suggestions-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        justify-content: center;
+        margin-top: 2rem;
+    }
+
+    .suggestion-chip {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 0.6rem 1.2rem;
+        border-radius: 50px;
+        color: rgba(255, 255, 255, 0.8);
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 0.9rem;
+        backdrop-filter: blur(5px);
+    }
+
+    .suggestion-chip:hover {
+        background: rgba(195, 163, 67, 0.2);
+        border-color: var(--brand-gold);
+        color: var(--brand-gold);
+        transform: translateY(-2px);
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="chatbot-wrapper"
+     data-controller="chatbot"
+     data-chatbot-ask-url-value="{{ path('chatbot_ask') }}"
+     data-chatbot-debug-url-value="{{ path('chatbot_debug') }}"
+     data-chatbot-env-value="{{ app.environment }}">
+
+    <div class="background-decoration">CANNES 2026</div>
+
+    <div class="chatbot-layout">
+        <div class="chat-interface">
+            {{ include('partials/_page_header.html.twig', {title: 'Assistant Festival'}) }}
+
+            <div class="chat-messages" id="chatMessages" data-chatbot-target="messages">
+            <div class="message bot">
+                <div class="message-bubble">
+                    Bonjour ! Je suis l'assistant du Festival de Cannes.<br><br>
+                    Je peux vous aider à :<br>
+                    • Trouver les films projetés à une heure donnée<br>
+                    • Savoir où et quand un film passe<br>
+                    • Consulter le programme d'une salle<br>
+                    • Voir le programme complet d'une journée<br><br>
+                    Comment puis-je vous aider ?
+                </div>
+                <span class="message-time">{{ "now"|date("H:i") }}</span>
+            </div>
+            </div>
+
+            <div class="input-area">
+            <input
+                type="text"
+                class="chat-input"
+                data-chatbot-target="input"
+                data-action="keypress->chatbot#handleKeypress"
+                placeholder="Tapez votre question..."
+                autocomplete="off"
+            >
+            <button class="send-btn" data-chatbot-target="sendBtn" data-action="click->chatbot#sendMessage">
+                <i class="bi bi-send-fill"></i>
+            </button>
+            </div>
+
+            <div class="suggestions-container">
+            <button class="suggestion-chip" data-action="click->chatbot#sendSuggestion" data-message="Quel film passe à 14h demain ?">Films à 14h demain</button>
+            <button class="suggestion-chip" data-action="click->chatbot#sendSuggestion" data-message="Planning de demain">Planning demain</button>
+            <button class="suggestion-chip" data-action="click->chatbot#sendSuggestion" data-message="aide">Aide</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+{% endblock %}

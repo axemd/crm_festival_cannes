@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}NiveauPriseEnCharge{% endblock %}
+
+{% block body %}
+    <h1>NiveauPriseEnCharge</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ niveau_prise_en_charge.id }}</td>
+            </tr>
+            <tr>
+                <th>Libelle</th>
+                <td>{{ niveau_prise_en_charge.libelle }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_niveau_prise_en_charge_index') }}">back to list</a>
+
+    <a href="{{ path('app_niveau_prise_en_charge_edit', {'id': niveau_prise_en_charge.id}) }}">edit</a>
+
+    {{ include('niveau_prise_en_charge/_delete_form.html.twig') }}
+{% endblock %}

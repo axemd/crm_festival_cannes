@@ -1,0 +1,26 @@
+
+<div class="mb-5">
+    <h2 class="section-title">{{ title }}</h2>
+    
+    <h3 class="h5 font-cinzel mb-4" style="color: var(--brand-gold); opacity: 0.8;">Actions en cours</h3>
+    <div class="row g-4 mb-5">
+        {% for action in actions|filter(a => not a.effectuee) %}
+            <div class="col-md-6 col-lg-4">
+                {{ include('action/_action_card.html.twig', {action: action, status: 'pending'}) }}
+            </div>
+        {% endfor %}
+    </div>
+
+    <h3 class="h5 font-cinzel mb-4" style="color: var(--brand-gold); opacity: 0.8;">Actions terminées</h3>
+    <div class="row g-4">
+        {% for action in actions|filter(a => a.effectuee) %}
+            <div class="col-md-6 col-lg-4" style="opacity: 0.8;">
+                {{ include('action/_action_card.html.twig', {action: action, status: 'done'}) }}
+            </div>
+        {% else %}
+            <div class="col-12 text-center py-4">
+                <p class="text-white-50 italic">Aucune action terminée.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>

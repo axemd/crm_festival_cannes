@@ -1,0 +1,170 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Configuration Interne'|trans }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .config-card {
+            background: rgba(43, 5, 10, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(195, 163, 67, 0.3);
+            border-radius: 0;
+            padding: 2rem;
+        }
+
+        .config-header {
+            border-bottom: 2px solid var(--brand-gold);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-label {
+            color: rgba(255, 255, 255, 0.8);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(195, 163, 67, 0.3);
+            color: white;
+            border-radius: 0;
+            padding: 0.75rem;
+        }
+
+        .form-control:focus {
+            background: rgba(0, 0, 0, 0.4);
+            border-color: var(--brand-gold);
+            color: white;
+            box-shadow: 0 0 0 0.2rem rgba(195, 163, 67, 0.25);
+        }
+
+        .btn-save {
+            background: var(--brand-gold);
+            border: none;
+            color: var(--brand-dark);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding: 0.75rem 2rem;
+            border-radius: 0;
+            font-weight: 600;
+        }
+
+        .btn-save:hover {
+            background: #b8974b;
+            color: var(--brand-dark);
+        }
+
+        .info-box {
+            background: rgba(195, 163, 67, 0.1);
+            border-left: 4px solid var(--brand-gold);
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .current-dates {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        .date-info {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            border-left: 3px solid var(--brand-gold);
+        }
+
+        .date-info-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 0.5rem;
+        }
+
+        .date-info-value {
+            font-size: 1.5rem;
+            color: var(--brand-gold);
+            font-family: 'Cinzel', serif;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    {{ include('partials/_page_header.html.twig', {title: 'Configuration Interne'|trans}) }}
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success mb-4" style="background: rgba(40, 167, 69, 0.2); border: 1px solid #28a745; color: #28a745; border-radius: 0;">
+            <i class="bi bi-check-circle-fill me-2"></i>{{ message }}
+        </div>
+    {% endfor %}
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="config-card">
+                <div class="config-header">
+                    <h2 class="display-font" style="color: var(--brand-gold); margin: 0;">
+                        <i class="bi bi-calendar-range me-2"></i>{{ 'Dates du Festival'|trans }}
+                    </h2>
+                    <p class="text-white-50 small mb-0 mt-2">
+                        {{ 'Définissez la période pendant laquelle le festival se déroule. Seules ces dates seront visibles dans le planning.'|trans }}
+                    </p>
+                </div>
+
+                {% if config.dateDebut and config.dateFin %}
+                    <div class="info-box">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-info-circle me-2" style="color: var(--brand-gold);"></i>
+                            <strong style="color: var(--brand-gold);">{{ 'Configuration actuelle'|trans }}</strong>
+                        </div>
+                        <div class="current-dates">
+                            <div class="date-info">
+                                <div class="date-info-label">{{ 'Date de début'|trans }}</div>
+                                <div class="date-info-value">{{ config.dateDebut|date('d/m/Y') }}</div>
+                            </div>
+                            <div class="date-info">
+                                <div class="date-info-label">{{ 'Date de fin'|trans }}</div>
+                                <div class="date-info-value">{{ config.dateFin|date('d/m/Y') }}</div>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                {{ form_start(form) }}
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form_label(form.dateDebut, null, {'label_attr': {'class': 'form-label'}}) }}
+                                {{ form_widget(form.dateDebut, {'attr': {'class': 'form-control'}}) }}
+                                {{ form_errors(form.dateDebut) }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form_label(form.dateFin, null, {'label_attr': {'class': 'form-label'}}) }}
+                                {{ form_widget(form.dateFin, {'attr': {'class': 'form-control'}}) }}
+                                {{ form_errors(form.dateFin) }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-3" style="border-top: 1px solid rgba(195, 163, 67, 0.2);">
+                        <a href="{{ path('app_planning') }}" class="btn btn-outline-light text-uppercase" style="letter-spacing: 2px; border-radius: 0;">
+                            <i class="bi bi-arrow-left me-2"></i>{{ 'Retour au planning'|trans }}
+                        </a>
+                        <button type="submit" class="btn btn-save">
+                            <i class="bi bi-save me-2"></i>{{ 'Enregistrer'|trans }}
+                        </button>
+                    </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

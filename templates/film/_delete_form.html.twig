@@ -1,0 +1,7 @@
+<form method="post" action="{{ path('app_film_delete', {'id': film.id}) }}" onsubmit="return confirm('{{ 'Êtes-vous sûr de vouloir supprimer ce film ?'|trans }}');" style="display: inline;">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ film.id) }}">
+    <button class="btn btn-outline-danger text-uppercase" style="letter-spacing: 2px; border-radius: 0;">
+        <i class="bi bi-trash me-2"></i>{{ 'Supprimer'|trans }}
+    </button>
+</form>
+&

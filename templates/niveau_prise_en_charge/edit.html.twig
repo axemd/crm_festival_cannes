@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit NiveauPriseEnCharge{% endblock %}
+
+{% block body %}
+    <h1>Edit NiveauPriseEnCharge</h1>
+
+    {{ include('niveau_prise_en_charge/_form.html.twig', {'button_label': 'Update'}) }}
+
+    <a href="{{ path('app_niveau_prise_en_charge_index') }}">back to list</a>
+
+    {{ include('niveau_prise_en_charge/_delete_form.html.twig') }}
+{% endblock %}

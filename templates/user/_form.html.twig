@@ -1,0 +1,93 @@
+<div class="form-container animate-fade-in text-white">
+{{ form_start(form, {'attr': {'class': 'needs-validation'}}) }}
+    <div class="row g-4">
+        <div class="col-12 mb-2">
+            {{ form_row(form.login, {
+                'label_attr': {'class': 'form-label'},
+                'attr': {'class': 'form-control'}
+            }) }}
+        </div>
+        <div class="col-md-6 mb-2">
+            {{ form_row(form.prenom, {
+                'label_attr': {'class': 'form-label'},
+                'attr': {'class': 'form-control'}
+            }) }}
+        </div>
+        <div class="col-md-6 mb-2">
+            {{ form_row(form.nom, {
+                'label_attr': {'class': 'form-label'},
+                'attr': {'class': 'form-control'}
+            }) }}
+        </div>
+        <div class="col-12 mb-2">
+            {{ form_row(form.photoFile, {
+                'label_attr': {'class': 'form-label'},
+                'attr': {'class': 'form-control'}
+            }) }}
+        </div>
+        <div class="col-12 mb-2">
+            {{ form_row(form.password, {
+                'label_attr': {'class': 'form-label'},
+                'attr': {'class': 'form-control'}
+            }) }}
+        </div>
+
+        {% if form.fonction is defined %}
+            <div class="col-12 mt-5">
+                <h3 class="section-title">Informations VIP</h3>
+            </div>
+            <div class="col-md-6 mb-2">
+                {{ form_row(form.fonction, {
+                    'label_attr': {'class': 'form-label'},
+                    'attr': {'class': 'form-control'}
+                }) }}
+            </div>
+            <div class="col-md-6 mb-2">
+                {{ form_row(form.nationalite, {
+                    'label_attr': {'class': 'form-label'},
+                    'attr': {'class': 'form-control'}
+                }) }}
+            </div>
+            <div class="col-md-6 mb-2">
+                {{ form_row(form.coefficient_importance, {
+                    'label_attr': {'class': 'form-label'},
+                    'attr': {'class': 'form-select'}
+                }) }}
+            </div>
+            <div class="col-md-6 mb-2">
+                {{ form_row(form.niveauPriseEnCharge, {
+                    'label_attr': {'class': 'form-label'},
+                    'attr': {'class': 'form-select'}
+                }) }}
+            </div>
+        {% endif %}
+
+        {% if form.roles is defined %}
+            <div class="col-12 mt-5">
+                 <h3 class="section-title">Rôles</h3>
+                 <div class="d-flex gap-4 flex-wrap mt-3">
+                    {% for child in form.roles %}
+                        <div class="form-check custom-check">
+                            {{ form_widget(child, {'attr': {'class': 'form-check-input'}}) }}
+                            {{ form_label(child, null, {'label_attr': {'class': 'form-check-label small text-uppercase', 'style': 'letter-spacing: 1px;'}}) }}
+                        </div>
+                    {% endfor %}
+                 </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="border-top border-secondary border-opacity-25 text-center" style="margin-top: 5rem; padding-top: 4rem;">
+        <button class="btn btn-gold px-5 py-3" style="min-width: 400px; font-size: 1.1rem;">
+            {{ button_label|default('Enregistrer') }}
+        </button>
+    </div>
+{{ form_end(form) }}
+</div>
+
+<style>
+    .custom-check .form-check-input:checked {
+        background-color: var(--brand-gold);
+        border-color: var(--brand-gold);
+    }
+</style>

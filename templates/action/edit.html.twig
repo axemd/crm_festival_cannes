@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier l'Action{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        {% if from == 'echange' and contactId %}
+            <a href="{{ path('app_echange_index', {contactId: contactId, actionsOpen: 1}) }}" class="btn btn-outline-gold">
+                <i class="bi bi-arrow-left me-2"></i> Retour à la discussion
+            </a>
+        {% else %}
+            <a href="{{ path('app_action_index') }}" class="btn btn-outline-gold">
+                <i class="bi bi-arrow-left me-2"></i> Retour
+            </a>
+        {% endif %}
+        {{ include('action/_delete_form.html.twig') }}
+    </div>
+
+    {{ include('partials/_page_header.html.twig', {title: 'Modifier l\'action #' ~ action.id}) }}
+
+    <div class="form-container mt-5">
+        {{ include('action/_form.html.twig', {'button_label': 'Enregistrer les modifications'}) }}
+    </div>
+</div>
+{% endblock %}

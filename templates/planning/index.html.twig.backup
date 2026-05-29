@@ -1,0 +1,2406 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Selection Officielle - Planning{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.css' rel='stylesheet' />
+{% endblock %}
+
+{% block body %}
+
+<div class="container-fluid py-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            {{ include('partials/_page_header.html.twig', {title: 'Planning des Projections'}) }}
+        </div>
+    </div>
+
+    {# Filtres par sélection #}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between" style="background: rgba(var(--brand-light-rgb), 0.03); border: 1px solid rgba(var(--brand-light-rgb), 0.1); backdrop-filter: blur(10px); padding: 15px 20px;">
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <span class="text-uppercase me-3" style="color: var(--brand-gold); letter-spacing: 2px; font-size: 0.85rem; font-weight: 600;">{{ 'Filtrer par sélection'|trans }} :</span>
+                    <button type="button" class="btn btn-filter active" data-selection="all" style="font-size: 0.8rem;">
+                        {{ 'Toutes'|trans }}
+                    </button>
+                    {% for selection in selections %}
+                        <button type="button" class="btn btn-filter" data-selection="{{ selection.id }}" style="font-size: 0.8rem;">
+                            {{ selection.libelle }}
+                        </button>
+                    {% endfor %}
+                </div>
+
+                {% if is_granted('ROLE_STAFF') %}
+                <div class="d-flex gap-2">
+                    <a href="{{ path('app_seance_new', {from: 'planning'}) }}" class="btn btn-sm" style="background: transparent; border: 1px solid var(--brand-gold); color: var(--brand-gold); text-transform: uppercase; letter-spacing: 1px; font-size: 0.75rem; border-radius: 0;">
+                        <i class="bi bi-plus-lg me-1"></i>{{ 'Séance'|trans }}
+                    </a>
+                    <button type="button" id="toggleSidebar" class="btn btn-sm" style="background: var(--brand-gold); border: 1px solid var(--brand-gold); color: var(--brand-dark); text-transform: uppercase; letter-spacing: 1px; font-size: 0.75rem; border-radius: 0;">
+                        <i class="bi bi-plus-lg me-1"></i>{{ 'Projection'|trans }}
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        {# Panneau latéral pour création de projection - Style Actions #}
+        {% if is_granted('ROLE_STAFF') %}
+        <div class="col-lg-3 col-md-4 mb-4" id="seancesSidebar" style="display: none;">
+            <div class="sidebar-panel" style="background: rgba(43, 5, 10, 0.4); backdrop-filter: blur(20px); border: 1px solid rgba(195, 163, 67, 0.2); padding: 20px; height: 100%; position: sticky; top: 20px;">
+
+                {# En-tête du panneau #}
+                <div class="sidebar-header mb-4">
+                    <h5 class="text-uppercase mb-2" style="color: var(--brand-gold); letter-spacing: 2px; font-size: 0.95rem; font-family: 'Cinzel', serif;">
+                        <i class="bi bi-plus-circle me-2"></i>{{ 'Nouvelle Projection'|trans }}
+                    </h5>
+                    <p class="small mb-0" style="color: rgba(255, 255, 255, 0.6);">
+                        {{ 'Glissez une séance sur le calendrier ou cliquez pour sélectionner'|trans }}
+                    </p>
+                </div>
+
+                {# Instructions visuelles #}
+                <div class="sidebar-instructions mb-4" style="background: rgba(195, 163, 67, 0.1); border-left: 3px solid var(--brand-gold); padding: 12px 15px;">
+                    <div class="d-flex align-items-start gap-2">
+                        <i class="bi bi-info-circle" style="color: var(--brand-gold); margin-top: 2px;"></i>
+                        <div class="small">
+                            <strong style="color: var(--brand-gold);">{{ 'Comment placer une projection ?'|trans }}</strong>
+                            <ol class="mb-0 ps-3 mt-1" style="color: rgba(255,255,255,0.7);">
+                                <li>{{ 'Cliquez sur une séance ci-dessous pour la sélectionner'|trans }}</li>
+                                <li>{{ 'Survolez le calendrier pour voir la prévisualisation'|trans }}</li>
+                                <li>{{ 'Observez le code couleur (vert=OK, rouge=conflit)'|trans }}</li>
+                                <li>{{ 'Cliquez sur l\'horaire souhaité pour placer'|trans }}</li>
+                            </ol>
+                            <p class="mb-0 mt-2" style="color: rgba(195, 163, 67, 0.9); font-size: 0.85em;">
+                                <i class="bi bi-lightbulb me-1"></i>{{ 'La durée du film est automatiquement calculée !'|trans }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                {# Barre de recherche #}
+                <div class="seances-filter mb-3">
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-secondary text-white-50" style="border-radius: 0;">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" id="seanceSearch" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="{{ 'Rechercher par film, salle, sélection...'|trans }}" style="border-radius: 0;">
+                    </div>
+                </div>
+
+                {# Filtre par sélection dans le sidebar #}
+                <div class="seance-selection-filter mb-3">
+                    <select id="seanceSelectionFilter" class="form-select form-select-sm bg-dark text-white border-secondary" style="border-radius: 0;">
+                        <option value="all">{{ 'Toutes les sélections'|trans }}</option>
+                        {% for selection in selections %}
+                            <option value="{{ selection.id }}">{{ selection.libelle }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                {# Séance actuellement sélectionnée #}
+                <div id="selectedSeancePreview" class="mb-3" style="display: none;">
+                    <div class="selected-seance-card" style="background: linear-gradient(135deg, rgba(195, 163, 67, 0.2) 0%, rgba(139, 115, 85, 0.2) 100%); border: 2px solid var(--brand-gold); padding: 15px;">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge" style="background: var(--brand-gold); color: var(--brand-dark); font-size: 0.65rem;">{{ 'SÉLECTIONNÉ'|trans }}</span>
+                            <button type="button" id="clearSelectedSeance" class="btn btn-link btn-sm p-0 text-white-50">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+                        <h6 class="mb-1" id="selectedFilmTitre" style="color: var(--brand-gold); font-family: 'Cinzel', serif;"></h6>
+                        <div class="small text-white-50">
+                            <span id="selectedSalle"></span> • <span id="selectedDuree"></span>
+                        </div>
+                        <div class="small mt-1" id="selectedSelection" style="color: rgba(195, 163, 67, 0.9); font-style: italic;"></div>
+                    </div>
+                </div>
+
+                {# Liste des séances #}
+                <div class="seances-list-header d-flex justify-content-between align-items-center mb-2">
+                    <span class="small text-uppercase" style="color: rgba(255,255,255,0.5); letter-spacing: 1px;">{{ 'Séances disponibles'|trans }}</span>
+                    <span class="badge bg-transparent border border-secondary text-white-50" id="seancesCount">{{ seances|length }}</span>
+                </div>
+
+                <div id="seancesList" class="seances-list" style="max-height: calc(100vh - 550px); overflow-y: auto;">
+                    {% for seance in seances %}
+                        <div class="seance-draggable"
+                             data-seance-id="{{ seance.id }}"
+                             data-film-titre="{{ seance.film ? seance.film.titre : 'Film TBA' }}"
+                             data-film-duree="{{ seance.film ? seance.film.duree : 120 }}"
+                             data-salle="{{ seance.salle ? seance.salle.nom : 'TBA' }}"
+                             data-selection-id="{{ seance.film and seance.film.selection ? seance.film.selection.id : '' }}"
+                             data-selection-libelle="{{ seance.film and seance.film.selection ? seance.film.selection.libelle : '' }}">
+                            <div class="seance-content">
+                                <div class="seance-title">
+                                    {{ seance.film ? seance.film.titre : 'Film TBA' }}
+                                </div>
+                                {% if seance.film and seance.film.selection %}
+                                <div class="seance-selection">
+                                    <i class="bi bi-collection-fill me-1"></i>{{ seance.film.selection.libelle }}
+                                </div>
+                                {% endif %}
+                                <div class="seance-meta">
+                                    <span><i class="bi bi-door-open me-1"></i>{{ seance.salle ? seance.salle.nom : 'TBA' }}</span>
+                                    <span><i class="bi bi-clock me-1"></i>
+                                        {% set duree = seance.film ? seance.film.duree : 120 %}
+                                        {% set hours = (duree / 60)|round(0, 'floor') %}
+                                        {% set minutes = duree % 60 %}
+                                        {% if hours > 0 and minutes > 0 %}
+                                            {{ hours }}h{{ '%02d'|format(minutes) }}
+                                        {% elseif hours > 0 %}
+                                            {{ hours }}h
+                                        {% else %}
+                                            {{ minutes }} min
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="seance-drag-handle">
+                                <i class="bi bi-grip-vertical"></i>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-film" style="font-size: 2rem; opacity: 0.3;"></i>
+                            <p class="text-white-50 small mt-2 mb-0">{{ 'Aucune séance disponible'|trans }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {# Légende des conflits #}
+                <div class="sidebar-legend mt-4 pt-3" style="border-top: 1px solid rgba(195, 163, 67, 0.2);">
+                    <p class="small text-uppercase mb-2" style="color: rgba(255,255,255,0.5); letter-spacing: 1px;">{{ 'Légende'|trans }}</p>
+                    <div class="d-flex flex-column gap-2">
+                        <div class="d-flex align-items-center gap-2 small">
+                            <span class="legend-indicator" style="width: 12px; height: 12px; background: rgba(220, 53, 69, 0.5); border-left: 2px solid #dc3545;"></span>
+                            <span style="color: rgba(255,255,255,0.7);">{{ 'Conflit sélection ou salle'|trans }}</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 small">
+                            <span class="legend-indicator" style="width: 12px; height: 12px; background: rgba(253, 126, 20, 0.5); border-left: 2px solid #fd7e14;"></span>
+                            <span style="color: rgba(255,255,255,0.7);">{{ 'Autre projection simultanée'|trans }}</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 small">
+                            <span class="legend-indicator" style="width: 12px; height: 12px; background: rgba(40, 167, 69, 0.5); border-left: 2px solid #28a745;"></span>
+                            <span style="color: rgba(255,255,255,0.7);">{{ 'Créneau libre'|trans }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {# Calendrier #}
+        <div class="col-12" id="calendarContainer">
+            <div id="calendar" style="background: rgba(var(--brand-light-rgb), 0.03); border: 1px solid rgba(var(--brand-light-rgb), 0.1); backdrop-filter: blur(10px); padding: 30px; min-height: 700px;"></div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --brand-light-rgb: 244, 241, 234;
+        --brand-gold-rgb: 195, 163, 67;
+        --fc-border-color: rgba(255, 255, 255, 0.15);
+        --fc-button-bg-color: #2b050a;
+        --fc-button-border-color: var(--brand-gold);
+        --fc-button-hover-bg-color: var(--brand-gold);
+        --fc-button-hover-border-color: var(--brand-gold);
+        --fc-button-active-bg-color: var(--brand-gold);
+        --fc-button-active-border-color: var(--brand-gold);
+        --fc-today-bg-color: rgba(195, 163, 67, 0.1);
+    }
+
+    /* Styles du panneau latéral - Nouveau design */
+    .sidebar-panel {
+        border-radius: 0;
+    }
+
+    .seance-draggable {
+        background: rgba(43, 5, 10, 0.6);
+        border: 1px solid rgba(195, 163, 67, 0.3);
+        padding: 12px 15px;
+        margin-bottom: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .seance-draggable:hover {
+        border-color: var(--brand-gold) !important;
+        transform: translateX(5px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        background: rgba(43, 5, 10, 0.8);
+    }
+
+    .seance-draggable.selected {
+        border-color: var(--brand-gold) !important;
+        border-width: 2px;
+        background: linear-gradient(135deg, rgba(195, 163, 67, 0.2) 0%, rgba(139, 115, 85, 0.2) 100%);
+        box-shadow: 0 0 20px rgba(195, 163, 67, 0.3);
+    }
+
+    .seance-content {
+        flex: 1;
+    }
+
+    .seance-title {
+        color: var(--brand-gold);
+        font-size: 0.85rem;
+        font-family: 'Cinzel', serif;
+        font-weight: 500;
+        margin-bottom: 3px;
+    }
+
+    .seance-selection {
+        font-size: 0.7rem;
+        color: rgba(195, 163, 67, 0.8);
+        font-style: italic;
+        margin-bottom: 4px;
+    }
+
+    .seance-meta {
+        display: flex;
+        gap: 12px;
+        font-size: 0.72rem;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .seance-drag-handle {
+        color: rgba(255, 255, 255, 0.3);
+        font-size: 1.2rem;
+        padding-left: 10px;
+    }
+
+    .seance-draggable:hover .seance-drag-handle {
+        color: var(--brand-gold);
+    }
+
+    .seances-list::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .seances-list::-webkit-scrollbar-track {
+        background: rgba(0, 0, 0, 0.2);
+    }
+
+    .seances-list::-webkit-scrollbar-thumb {
+        background: rgba(195, 163, 67, 0.5);
+        border-radius: 3px;
+    }
+
+    /* Ghost event pour la prévisualisation */
+    .fc-event.ghost-event {
+        opacity: 0.8 !important;
+        border: 2px dashed var(--brand-gold) !important;
+        border-left-width: 3px !important;
+        border-left-style: solid !important;
+        background: rgba(40, 167, 69, 0.4) !important;
+        animation: pulse-ghost 1.5s ease-in-out infinite;
+        font-weight: 500 !important;
+    }
+
+    /* Désactiver les poignées de redimensionnement */
+    .fc-event-resizer {
+        display: none !important;
+    }
+
+    /* Curseur pour indiquer qu'on peut déplacer horizontalement mais pas redimensionner */
+    .fc-event:not(.ghost-event) {
+        cursor: default !important;
+    }
+
+    /* Curseur pointer sur les slots quand une séance est sélectionnée */
+    .fc-timegrid-slot.clickable-slot {
+        cursor: pointer !important;
+    }
+
+    .fc-timegrid-slot.clickable-slot:hover {
+        background: rgba(195, 163, 67, 0.05) !important;
+    }
+
+    .fc-event.ghost-event .fc-event-title {
+        font-size: 0.9rem !important;
+        font-weight: 500 !important;
+    }
+
+    .fc-event.ghost-event-conflict {
+        background: rgba(220, 53, 69, 0.5) !important;
+        border-color: #dc3545 !important;
+        border-left-color: #dc3545 !important;
+    }
+
+    .fc-event.ghost-event-warning {
+        background: rgba(253, 126, 20, 0.5) !important;
+        border-color: #fd7e14 !important;
+        border-left-color: #fd7e14 !important;
+    }
+
+    @keyframes pulse-ghost {
+        0%, 100% { opacity: 0.7; }
+        50% { opacity: 0.95; }
+    }
+
+    /* Événements en conflit */
+    .fc-event.conflict-same-selection {
+        box-shadow: 0 0 0 2px #dc3545 !important;
+    }
+
+    .fc-event.conflict-other {
+        box-shadow: 0 0 0 2px #fd7e14 !important;
+    }
+
+    /* Styles des boutons de filtre */
+    .btn-filter {
+        background: rgba(43, 5, 10, 0.8);
+        border: 1px solid rgba(195, 163, 67, 0.5);
+        color: rgba(255, 255, 255, 0.9);
+        padding: 0.4rem 1rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: all 0.3s ease;
+        border-radius: 0;
+    }
+
+    .btn-filter:hover {
+        background: rgba(195, 163, 67, 0.3);
+        border-color: var(--brand-gold);
+        color: white;
+    }
+
+    .btn-filter.active {
+        background: var(--brand-gold);
+        border-color: var(--brand-gold);
+        color: var(--brand-dark);
+        font-weight: 600;
+    }
+
+    #calendar {
+        color: white;
+    }
+    #calendar * {
+        color: white !important;
+        text-decoration: none !important;
+    }
+
+    .fc .fc-toolbar-title {
+        color: var(--brand-gold);
+        font-size: 1.75rem;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        font-weight: 400;
+        font-family: 'Cinzel', serif;
+    }
+
+    .fc .fc-button {
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 0.85rem;
+        padding: 0.5rem 1rem;
+        color: white !important;
+        background: rgba(43, 5, 10, 0.8) !important;
+        border: 1px solid var(--brand-gold) !important;
+    }
+
+    .fc .fc-button:hover {
+        background: var(--brand-gold) !important;
+        color: var(--brand-dark) !important;
+    }
+
+    .fc .fc-button-active {
+        background: var(--brand-gold) !important;
+        color: var(--brand-dark) !important;
+    }
+
+    .fc .fc-col-header-cell-cushion {
+        color: var(--brand-gold);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-size: 0.8rem;
+        padding: 1rem 0;
+        font-weight: 600;
+    }
+
+    .fc .fc-daygrid-day-number {
+        color: white;
+        padding: 0.5rem;
+    }
+
+    .fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number {
+        color: var(--brand-gold);
+        font-weight: bold;
+    }
+
+    .fc .fc-daygrid-day {
+        background: rgba(43, 5, 10, 0.3);
+    }
+
+    .fc .fc-daygrid-day.fc-day-today {
+        background: rgba(195, 163, 67, 0.15) !important;
+    }
+
+    .fc .fc-timegrid-col {
+        background: rgba(43, 5, 10, 0.2);
+    }
+
+    .fc .fc-timegrid-col.fc-day-today {
+        background: rgba(195, 163, 67, 0.1) !important;
+    }
+
+    .fc .fc-col-header-cell {
+        background: rgba(43, 5, 10, 0.5);
+    }
+
+    .fc .fc-daygrid-day-top {
+        background: transparent;
+    }
+
+    .fc .fc-daygrid-day-bg {
+        background: transparent;
+    }
+
+    .fc .fc-scrollgrid-sync-inner {
+        background: transparent;
+    }
+
+    .fc .fc-timegrid-axis {
+        background: rgba(43, 5, 10, 0.5);
+    }
+
+    .fc .fc-timegrid-axis-frame {
+        background: rgba(43, 5, 10, 0.5) !important;
+    }
+
+    .fc .fc-col-header-cell.fc-resource {
+        background: rgba(43, 5, 10, 0.5) !important;
+    }
+
+    .fc .fc-scrollgrid-section-sticky > * {
+        background: rgba(43, 5, 10, 0.5) !important;
+    }
+
+    .fc .fc-timegrid-axis-cushion {
+        background: rgba(43, 5, 10, 0.5);
+    }
+
+    .fc .fc-timegrid-slot-lane {
+        background: transparent;
+    }
+
+    .fc .fc-scrollgrid-section-header > * {
+        background: rgba(43, 5, 10, 0.5);
+    }
+
+    .fc .fc-scrollgrid-section-body > * {
+        background: transparent;
+    }
+
+    .fc thead {
+        background: rgba(43, 5, 10, 0.5);
+    }
+
+    .fc tbody {
+        background: transparent;
+    }
+
+    .fc .fc-daygrid-body {
+        background: transparent;
+    }
+
+    .fc .fc-scrollgrid-section {
+        background: transparent;
+    }
+
+    /* ===== PROJECTIONS - Design sobre et élégant ===== */
+    .fc-event *,
+    .fc-event,
+    .fc-event-main,
+    .fc-event-main-frame,
+    .fc-timegrid-event,
+    .fc-timegrid-event *,
+    .fc-timegrid-event-harness,
+    .fc-timegrid-event-harness-inset,
+    .fc-daygrid-event,
+    .fc-daygrid-block-event,
+    .fc-daygrid-event-harness,
+    .fc-h-event,
+    .fc-v-event {
+        border: 0 !important;
+        outline: 0 !important;
+    }
+
+    .fc-event {
+        background: linear-gradient(135deg, rgba(195, 163, 67, 0.3) 0%, rgba(139, 115, 85, 0.3) 100%) !important;
+        border: 0 !important;
+        border-left: 2px solid rgba(195, 163, 67, 0.7) !important;
+        padding: 6px 10px !important;
+        margin: 2px 0 !important;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border-radius: 3px !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
+    }
+
+    .fc-timegrid-event .fc-event-main,
+    .fc-event-main {
+        border: 0 !important;
+        padding: 0 !important;
+    }
+
+    .fc-event:hover {
+        background: linear-gradient(135deg, rgba(195, 163, 67, 0.45) 0%, rgba(139, 115, 85, 0.45) 100%) !important;
+        border-left-color: rgba(195, 163, 67, 0.95) !important;
+        box-shadow: 0 2px 8px rgba(195, 163, 67, 0.25);
+        transform: translateX(1px);
+    }
+
+    .fc-event-title {
+        font-weight: 500;
+        font-size: 0.85rem;
+        color: #f4f1ea;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        line-height: 1.3;
+    }
+
+    .fc-event-selection {
+        font-size: 0.7rem !important;
+        opacity: 0.8 !important;
+        font-weight: 400 !important;
+        margin-top: 2px !important;
+        font-style: italic;
+        text-shadow: none !important;
+    }
+
+    .fc-event-time {
+        font-weight: 400;
+        font-size: 0.75rem;
+        color: rgba(244, 241, 234, 0.85);
+    }
+
+    .fc .fc-daygrid-day-frame {
+        min-height: 120px;
+    }
+
+    .fc .fc-scrollgrid {
+        border-color: rgba(195, 163, 67, 0.2);
+    }
+
+    .fc .fc-scrollgrid td,
+    .fc .fc-scrollgrid th {
+        border-color: rgba(195, 163, 67, 0.2);
+    }
+
+    .fc td, .fc th {
+        border-color: rgba(195, 163, 67, 0.2) !important;
+    }
+
+    .fc-theme-standard td, .fc-theme-standard th {
+        border-color: rgba(195, 163, 67, 0.2) !important;
+    }
+
+    .fc-timegrid-slot {
+        height: 3em;
+    }
+
+    .fc-timegrid-event {
+        border-radius: 3px;
+    }
+
+    .fc .fc-timegrid-slot-label-cushion {
+        color: rgba(255, 255, 255, 0.6);
+    }
+
+    .fc .fc-timegrid-axis-cushion {
+        color: rgba(255, 255, 255, 0.6);
+    }
+
+    .fc-view-harness {
+        background: transparent;
+    }
+
+    /* Drop zone highlight */
+    .fc-highlight {
+        background: rgba(195, 163, 67, 0.3) !important;
+    }
+
+    .modal-content {
+        background: var(--brand-dark);
+        border: 1px solid var(--brand-gold);
+        color: white;
+    }
+
+    .modal-header {
+        border-bottom-color: rgba(218, 165, 32, 0.3);
+    }
+
+    .modal-footer {
+        border-top-color: rgba(218, 165, 32, 0.3);
+    }
+
+    .modal-header .btn-close {
+        filter: invert(1);
+    }
+
+    /* Preview modal styles */
+    .conflict-warning {
+        background: rgba(253, 126, 20, 0.1);
+        border-left: 4px solid #fd7e14;
+        padding: 15px 20px;
+        margin-bottom: 12px;
+        border-radius: 0;
+    }
+
+    .conflict-danger {
+        background: rgba(220, 53, 69, 0.1);
+        border-left: 4px solid #dc3545;
+        padding: 15px 20px;
+        margin-bottom: 12px;
+        border-radius: 0;
+        animation: shake 0.5s ease-in-out;
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+    }
+
+    .preview-info {
+        background: rgba(195, 163, 67, 0.1);
+        border-left: 4px solid var(--brand-gold);
+        padding: 15px 20px;
+        margin-bottom: 15px;
+        border-radius: 0;
+    }
+
+    .modal-content {
+        background: rgba(43, 5, 10, 0.98);
+        border: 1px solid var(--brand-gold);
+        color: white;
+        backdrop-filter: blur(20px);
+    }
+
+    .modal-header {
+        border-bottom-color: rgba(195, 163, 67, 0.3);
+    }
+
+    .modal-footer {
+        border-top-color: rgba(195, 163, 67, 0.3);
+    }
+
+    .modal-header .btn-close {
+        filter: invert(1);
+    }
+
+    .legend-indicator {
+        display: inline-block;
+        border-radius: 2px;
+    }
+</style>
+
+{# Modal de prévisualisation pour création de projection #}
+<div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" style="background: rgba(43, 5, 10, 0.98); border: 1px solid var(--brand-gold);">
+            <div class="modal-header" style="border-bottom: 1px solid rgba(195, 163, 67, 0.3);">
+                <h5 class="modal-title display-font" id="previewModalLabel" style="color: var(--brand-gold); font-family: 'Cinzel', serif;">
+                    <i class="bi bi-eye-fill me-2"></i>{{ 'Prévisualisation de la projection'|trans }}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                {# Aperçu visuel de la projection #}
+                <div class="preview-visual mb-4 p-3" style="background: linear-gradient(135deg, rgba(195, 163, 67, 0.15) 0%, rgba(43, 5, 10, 0.4) 100%); border: 1px solid rgba(195, 163, 67, 0.3);">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="preview-icon" style="width: 60px; height: 60px; background: rgba(195, 163, 67, 0.2); display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-film" style="font-size: 1.8rem; color: var(--brand-gold);"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h4 class="mb-1" id="previewFilm" style="color: var(--brand-gold); font-family: 'Cinzel', serif;"></h4>
+                            <div class="d-flex flex-wrap gap-3 small text-white-50">
+                                <span><i class="bi bi-calendar3 me-1"></i><span id="previewDate"></span></span>
+                                <span><i class="bi bi-clock me-1"></i><span id="previewTime"></span></span>
+                                <span><i class="bi bi-door-open me-1"></i><span id="previewSalle"></span></span>
+                            </div>
+                            <div class="mt-2">
+                                <span class="badge" style="background: rgba(195, 163, 67, 0.2); border: 1px solid var(--brand-gold); color: var(--brand-gold);">
+                                    <i class="bi bi-collection me-1"></i><span id="previewSelection"></span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {# Zone de statut #}
+                <div id="conflictsContainer"></div>
+
+                <div id="noConflictMessage" style="display: none;" class="text-center py-4">
+                    <div class="success-icon mb-3" style="width: 80px; height: 80px; background: rgba(40, 167, 69, 0.15); border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center;">
+                        <i class="bi bi-check-circle-fill" style="color: #28a745; font-size: 2.5rem;"></i>
+                    </div>
+                    <h5 style="color: #28a745;">{{ 'Créneau disponible !'|trans }}</h5>
+                    <p class="mb-0 text-white-50">{{ 'Aucun conflit détecté. Vous pouvez créer cette projection en toute sécurité.'|trans }}</p>
+                </div>
+
+                {# Conseil #}
+                <div class="preview-tip mt-3 p-2 small" style="background: rgba(255, 255, 255, 0.03); border-left: 2px solid rgba(255, 255, 255, 0.2);">
+                    <i class="bi bi-lightbulb me-1 text-white-50"></i>
+                    <span class="text-white-50">{{ 'Astuce : Les projections de la même sélection ne devraient pas se chevaucher pour permettre aux spectateurs de tout voir.'|trans }}</span>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-between" style="border-top: 1px solid rgba(195, 163, 67, 0.3);">
+                <button type="button" class="btn rounded-0 text-uppercase" style="background: transparent; border: 1px solid rgba(255,255,255,0.3); color: white; letter-spacing: 1px; font-size: 0.8rem;" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg me-1"></i>{{ 'Annuler'|trans }}
+                </button>
+                <button type="button" class="btn rounded-0 text-uppercase" id="confirmCreateBtn" style="background: var(--brand-gold); border-color: var(--brand-gold); color: var(--brand-dark); letter-spacing: 1px; font-size: 0.8rem;">
+                    <i class="bi bi-check-lg me-1"></i>{{ 'Créer la projection'|trans }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="eventModal" tabindex="-1" aria-labelledby="eventModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title display-font" id="eventModalLabel" style="color: var(--brand-gold);"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge bg-transparent border border-light rounded-0 fw-light" id="eventTime" style="letter-spacing: 1px;"></span>
+                        <span class="text-white-50 small text-uppercase" id="eventSalle">
+                            <i class="bi bi-geo-alt me-1"></i>
+                        </span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <h6 class="text-uppercase small" style="color: var(--brand-gold); letter-spacing: 2px;">{{ 'Sélection'|trans }}</h6>
+                    <p class="mb-0" id="eventSelection"></p>
+                </div>
+                <div class="mb-3">
+                    <h6 class="text-uppercase small" style="color: var(--brand-gold); letter-spacing: 2px;">{{ 'Réalisateur'|trans }}</h6>
+                    <p class="mb-0" id="eventRealisateur"></p>
+                </div>
+                <div>
+                    <h6 class="text-uppercase small" style="color: var(--brand-gold); letter-spacing: 2px;">{{ 'Synopsis'|trans }}</h6>
+                    <p class="mb-0 text-white-50" id="eventSynopsis"></p>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-between">
+                {% if is_granted('ROLE_STAFF') %}
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-danger btn-sm rounded-0 text-uppercase" style="letter-spacing: 2px;" id="deleteProjectionBtn">
+                        <i class="bi bi-trash me-1"></i>{{ 'Supprimer'|trans }}
+                    </button>
+                    <button type="button" class="btn btn-outline-warning btn-sm rounded-0 text-uppercase" style="letter-spacing: 2px;" id="editProjectionBtn">
+                        <i class="bi bi-pencil me-1"></i>{{ 'Modifier'|trans }}
+                    </button>
+                </div>
+                {% else %}
+                <div></div>
+                {% endif %}
+                <div>
+                    <button type="button" class="btn btn-outline-light btn-sm rounded-0 text-uppercase" style="letter-spacing: 2px;" data-bs-dismiss="modal">{{ 'Fermer'|trans }}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Modal de confirmation pour création de projection #}
+<div class="modal fade" id="confirmProjectionModal" tabindex="-1" aria-labelledby="confirmProjectionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background: rgba(43, 5, 10, 0.98); border: 1px solid var(--brand-gold); backdrop-filter: blur(20px);">
+            <div class="modal-header" style="border-bottom-color: rgba(195, 163, 67, 0.3);">
+                <h5 class="modal-title display-font" id="confirmProjectionModalLabel" style="color: var(--brand-gold);">
+                    <i class="bi bi-calendar-check me-2"></i>{{ 'Confirmer la projection'|trans }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(1);"></button>
+            </div>
+            <div class="modal-body">
+                {# Synthèse visuelle #}
+                <div class="text-center mb-4" style="padding: 25px; background: linear-gradient(135deg, rgba(195, 163, 67, 0.15) 0%, rgba(139, 115, 85, 0.15) 100%); border-left: 4px solid var(--brand-gold);">
+                    <div class="mb-3">
+                        <i class="bi bi-film" style="font-size: 3rem; color: var(--brand-gold);"></i>
+                    </div>
+                    <h4 class="display-font mb-2" id="confirmFilmTitle" style="color: var(--brand-gold);"></h4>
+                    <p class="mb-0 text-white-50" id="confirmFilmSelection"></p>
+                </div>
+
+                {# Informations de la projection #}
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <div class="p-3" style="background: rgba(255,255,255,0.05); border-left: 3px solid var(--brand-gold);">
+                            <small class="text-uppercase d-block mb-2" style="color: var(--brand-gold); letter-spacing: 2px; font-size: 0.7rem;">{{ 'Date'|trans }}</small>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-calendar3 me-2" style="color: var(--brand-gold);"></i>
+                                <strong id="confirmDate"></strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3" style="background: rgba(255,255,255,0.05); border-left: 3px solid var(--brand-gold);">
+                            <small class="text-uppercase d-block mb-2" style="color: var(--brand-gold); letter-spacing: 2px; font-size: 0.7rem;">{{ 'Salle'|trans }}</small>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-door-open me-2" style="color: var(--brand-gold);"></i>
+                                <strong id="confirmSalle"></strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="p-3" style="background: rgba(255,255,255,0.05); border-left: 3px solid #28a745;">
+                            <small class="text-uppercase d-block mb-2" style="color: #28a745; letter-spacing: 2px; font-size: 0.7rem;">{{ 'Début'|trans }}</small>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-clock me-2" style="color: #28a745;"></i>
+                                <strong id="confirmStartTime" style="font-size: 1.2rem;"></strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3" style="background: rgba(255,255,255,0.05); border-left: 3px solid #dc3545;">
+                            <small class="text-uppercase d-block mb-2" style="color: #dc3545; letter-spacing: 2px; font-size: 0.7rem;">{{ 'Fin'|trans }}</small>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-clock-fill me-2" style="color: #dc3545;"></i>
+                                <strong id="confirmEndTime" style="font-size: 1.2rem;"></strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {# Durée calculée #}
+                <div class="text-center p-3 mb-3" style="background: rgba(255,255,255,0.03); border: 1px dashed rgba(195, 163, 67, 0.3);">
+                    <small class="text-uppercase d-block mb-1" style="color: rgba(255,255,255,0.5); letter-spacing: 1px; font-size: 0.65rem;">{{ 'Durée du film'|trans }}</small>
+                    <strong id="confirmDuration" style="color: var(--brand-gold); font-size: 1.1rem;"></strong>
+                </div>
+
+                {# Zone de conflits (si applicable) #}
+                <div id="confirmConflictsZone" style="display: none;">
+                </div>
+            </div>
+            <div class="modal-footer justify-content-between" style="border-top-color: rgba(195, 163, 67, 0.3);">
+                <button type="button" class="btn btn-outline-light btn-sm rounded-0 text-uppercase" style="letter-spacing: 2px;" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg me-1"></i>{{ 'Annuler'|trans }}
+                </button>
+                <button type="button" class="btn btn-sm rounded-0 text-uppercase" id="confirmCreateProjectionBtn" style="letter-spacing: 2px; background: var(--brand-gold); border-color: var(--brand-gold); color: var(--brand-dark); padding: 0.5rem 2rem;">
+                    <i class="bi bi-check-lg me-1"></i>{{ 'Confirmer'|trans }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Modal de modification de projection #}
+{% if is_granted('ROLE_STAFF') %}
+<div class="modal fade" id="editProjectionModal" tabindex="-1" aria-labelledby="editProjectionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background: rgba(43, 5, 10, 0.98); border: 1px solid var(--brand-gold); backdrop-filter: blur(20px);">
+            <div class="modal-header" style="border-bottom-color: rgba(195, 163, 67, 0.3);">
+                <h5 class="modal-title display-font" id="editProjectionModalLabel" style="color: var(--brand-gold);">
+                    <i class="bi bi-pencil me-2"></i>{{ 'Modifier la projection'|trans }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(1);"></button>
+            </div>
+            <div class="modal-body">
+                {# Informations du film #}
+                <div class="text-center mb-4" style="padding: 20px; background: linear-gradient(135deg, rgba(195, 163, 67, 0.15) 0%, rgba(139, 115, 85, 0.15) 100%); border-left: 4px solid var(--brand-gold);">
+                    <h4 class="display-font mb-2" id="editFilmTitle" style="color: var(--brand-gold);"></h4>
+                    <p class="mb-0 text-white-50" id="editFilmSelection"></p>
+                    <small class="text-white-50" id="editFilmSalle"><i class="bi bi-door-open me-1"></i></small>
+                </div>
+
+                {# Instructions #}
+                <div class="mb-4" style="background: rgba(195, 163, 67, 0.1); border-left: 3px solid var(--brand-gold); padding: 12px 15px;">
+                    <div class="d-flex align-items-start gap-2">
+                        <i class="bi bi-info-circle" style="color: var(--brand-gold); margin-top: 2px;"></i>
+                        <div class="small">
+                            <strong style="color: var(--brand-gold);">{{ 'Modification de l\'horaire'|trans }}</strong>
+                            <p class="mb-0 mt-1" style="color: rgba(255,255,255,0.7);">{{ 'Cliquez sur "Choisir nouvel horaire" puis survolez le calendrier pour placer la projection à un nouveau créneau.'|trans }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                {# Horaire actuel #}
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="p-3" style="background: rgba(255,255,255,0.05); border-left: 3px solid rgba(255,255,255,0.3);">
+                            <small class="text-uppercase d-block mb-2" style="color: rgba(255,255,255,0.5); letter-spacing: 2px; font-size: 0.7rem;">{{ 'Horaire actuel'|trans }}</small>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-clock me-2" style="color: rgba(255,255,255,0.5);"></i>
+                                <strong id="editCurrentTime"></strong>
+                            </div>
+                            <small id="editCurrentDate" class="text-white-50"></small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3" style="background: rgba(255,255,255,0.05); border-left: 3px solid var(--brand-gold);">
+                            <small class="text-uppercase d-block mb-2" style="color: var(--brand-gold); letter-spacing: 2px; font-size: 0.7rem;">{{ 'Nouvel horaire'|trans }}</small>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-clock-fill me-2" style="color: var(--brand-gold);"></i>
+                                <strong id="editNewTime" style="color: var(--brand-gold);">{{ 'Non défini'|trans }}</strong>
+                            </div>
+                            <small id="editNewDate" class="text-white-50"></small>
+                        </div>
+                    </div>
+                </div>
+
+                {# Zone de conflits #}
+                <div id="editConflictsZone" style="display: none;"></div>
+            </div>
+            <div class="modal-footer justify-content-between" style="border-top-color: rgba(195, 163, 67, 0.3);">
+                <button type="button" class="btn btn-outline-light btn-sm rounded-0 text-uppercase" style="letter-spacing: 2px;" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg me-1"></i>{{ 'Annuler'|trans }}
+                </button>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm rounded-0 text-uppercase" id="startEditModeBtn" style="letter-spacing: 2px; background: transparent; border: 1px solid var(--brand-gold); color: var(--brand-gold);">
+                        <i class="bi bi-cursor me-1"></i>{{ 'Choisir nouvel horaire'|trans }}
+                    </button>
+                    <button type="button" class="btn btn-sm rounded-0 text-uppercase" id="confirmEditProjectionBtn" style="letter-spacing: 2px; background: var(--brand-gold); border-color: var(--brand-gold); color: var(--brand-dark); padding: 0.5rem 2rem;" disabled>
+                        <i class="bi bi-check-lg me-1"></i>{{ 'Confirmer'|trans }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.js'></script>
+    <script src='https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.19/locales/{{ app.request.locale }}.global.min.js'></script>
+    <script>
+        document.addEventListener('turbo:load', function() {
+            const calendarEl = document.getElementById('calendar');
+            if (!calendarEl) return;
+
+            if (calendarEl.dataset.initialized === 'true') return;
+            calendarEl.dataset.initialized = 'true';
+
+            const eventModalEl = document.getElementById('eventModal');
+            const eventModal = eventModalEl ? new bootstrap.Modal(eventModalEl) : null;
+            const previewModalEl = document.getElementById('previewModal');
+            const previewModal = previewModalEl ? new bootstrap.Modal(previewModalEl) : null;
+            const confirmProjectionModalEl = document.getElementById('confirmProjectionModal');
+            const confirmProjectionModal = confirmProjectionModalEl ? new bootstrap.Modal(confirmProjectionModalEl) : null;
+            const editProjectionModalEl = document.getElementById('editProjectionModal');
+            const editProjectionModal = editProjectionModalEl ? new bootstrap.Modal(editProjectionModalEl) : null;
+            const sidebar = document.getElementById('seancesSidebar');
+            const toggleBtn = document.getElementById('toggleSidebar');
+            const calendarContainer = document.getElementById('calendarContainer');
+            const seanceSearch = document.getElementById('seanceSearch');
+            const seanceSelectionFilter = document.getElementById('seanceSelectionFilter');
+            const deleteBtn = document.getElementById('deleteProjectionBtn');
+            const editBtn = document.getElementById('editProjectionBtn');
+            const confirmCreateBtn = document.getElementById('confirmCreateBtn');
+            const clearSelectedBtn = document.getElementById('clearSelectedSeance');
+            const selectedSeancePreview = document.getElementById('selectedSeancePreview');
+            const seancesCountEl = document.getElementById('seancesCount');
+
+            let allEvents = [];
+            let currentFilter = 'all';
+            let eventsLoaded = false;
+            let currentEventId = null;
+            let currentEventData = null;
+            let draggedSeance = null;
+            let pendingProjectionData = null;
+            let selectedSeance = null;
+            let ghostEvent = null;
+            let editMode = false;
+            let pendingEditData = null;
+
+            // Fonction pour formater la durée en heures et minutes
+            function formatDuration(minutes) {
+                const hours = Math.floor(minutes / 60);
+                const mins = minutes % 60;
+                if (hours > 0 && mins > 0) {
+                    return `${hours}h${mins.toString().padStart(2, '0')}`;
+                } else if (hours > 0) {
+                    return `${hours}h`;
+                } else {
+                    return `${mins} min`;
+                }
+            }
+
+            // Fonction pour mettre en évidence les conflits sur le calendrier
+            function highlightConflicts(conflicts) {
+                // Réinitialiser les styles précédents
+                clearConflictHighlights();
+
+                if (!conflicts || conflicts.length === 0) return;
+
+                // Parcourir tous les événements du calendrier
+                calendar.getEvents().forEach(event => {
+                    if (event.id === 'ghost-event') return;
+
+                    conflicts.forEach(conflict => {
+                        // Comparer par titre du film et horaire
+                        if (event.title === conflict.film) {
+                            const eventEl = document.querySelector(`.fc-event[data-event-id="${event.id}"]`) ||
+                                           Array.from(document.querySelectorAll('.fc-event')).find(el =>
+                                               el.querySelector('.fc-event-title')?.textContent.includes(conflict.film)
+                                           );
+
+                            if (eventEl) {
+                                if (conflict.isSameSelection) {
+                                    eventEl.classList.add('conflict-same-selection');
+                                } else {
+                                    eventEl.classList.add('conflict-other');
+                                }
+                            }
+                        }
+                    });
+                });
+            }
+
+            // Fonction pour effacer les mises en évidence de conflit
+            function clearConflictHighlights() {
+                document.querySelectorAll('.fc-event.conflict-same-selection, .fc-event.conflict-other').forEach(el => {
+                    el.classList.remove('conflict-same-selection', 'conflict-other');
+                });
+            }
+
+            // Fonction pour afficher le modal de prévisualisation
+            function showPreviewModal(validationData, start, end) {
+                if (!previewModal) return;
+
+                const seance = selectedSeance || draggedSeance;
+
+                pendingProjectionData = {
+                    seanceId: seance.seanceId,
+                    start: start,
+                    end: end,
+                    validationData: validationData
+                };
+
+                // Déterminer la classe du ghost event basée sur les conflits
+                let ghostClass = '';
+                if (validationData.hasSameSelectionConflicts) {
+                    ghostClass = 'ghost-event-conflict';
+                } else if (validationData.hasConflicts) {
+                    ghostClass = 'ghost-event-warning';
+                }
+
+                // Créer le ghost event
+                createGhostEvent(start, end, ghostClass);
+
+                // Mettre en évidence les événements en conflit sur le calendrier
+                highlightConflicts(validationData.conflicts);
+
+                // Remplir les informations de la projection
+                document.getElementById('previewFilm').textContent = validationData.seance.film;
+                document.getElementById('previewDate').textContent = validationData.seance.date;
+                document.getElementById('previewTime').textContent = validationData.seance.debut + ' - ' + validationData.seance.fin;
+                document.getElementById('previewSalle').textContent = validationData.seance.salle;
+                document.getElementById('previewSelection').textContent = validationData.seance.selection;
+
+                // Afficher les conflits
+                const conflictsContainer = document.getElementById('conflictsContainer');
+                const noConflictMessage = document.getElementById('noConflictMessage');
+
+                conflictsContainer.innerHTML = '';
+
+                if (validationData.hasConflicts) {
+                    noConflictMessage.style.display = 'none';
+
+                    if (validationData.hasSameSelectionConflicts) {
+                        const dangerAlert = document.createElement('div');
+                        dangerAlert.className = 'conflict-danger';
+                        dangerAlert.innerHTML = `
+                            <h6 class="mb-2" style="color: #dc3545;">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                {{ 'Conflit avec la même sélection !'|trans }}
+                            </h6>
+                            <p class="small mb-2">{{ 'Les projections suivantes de la même sélection se chevauchent :'|trans }}</p>
+                        `;
+
+                        validationData.sameSelectionConflicts.forEach(conflict => {
+                            const conflictItem = document.createElement('div');
+                            conflictItem.className = 'small ms-3 mb-1';
+                            conflictItem.innerHTML = `
+                                <i class="bi bi-film me-1"></i>${conflict.film}
+                                <span class="text-white-50">- ${conflict.debut} à ${conflict.fin} (${conflict.salle})</span>
+                            `;
+                            dangerAlert.appendChild(conflictItem);
+                        });
+
+                        conflictsContainer.appendChild(dangerAlert);
+                    }
+
+                    const otherConflicts = validationData.conflicts.filter(c => !c.isSameSelection);
+                    if (otherConflicts.length > 0) {
+                        const warningAlert = document.createElement('div');
+                        warningAlert.className = 'conflict-warning';
+                        warningAlert.innerHTML = `
+                            <h6 class="mb-2" style="color: #fd7e14;">
+                                <i class="bi bi-info-circle-fill me-2"></i>
+                                {{ 'Autres projections simultanées'|trans }}
+                            </h6>
+                            <p class="small mb-2">{{ 'D\'autres projections se déroulent en même temps :'|trans }}</p>
+                        `;
+
+                        otherConflicts.forEach(conflict => {
+                            const conflictItem = document.createElement('div');
+                            conflictItem.className = 'small ms-3 mb-1';
+                            conflictItem.innerHTML = `
+                                <i class="bi bi-film me-1"></i>${conflict.film}
+                                <span class="text-white-50">- ${conflict.selection} (${conflict.salle})</span>
+                            `;
+                            warningAlert.appendChild(conflictItem);
+                        });
+
+                        conflictsContainer.appendChild(warningAlert);
+                    }
+                } else {
+                    noConflictMessage.style.display = 'block';
+                }
+
+                previewModal.show();
+            }
+
+            // Fonction pour afficher le modal de confirmation de projection
+            function showConfirmProjectionModal(validationData, start, end) {
+                const modal = confirmProjectionModal || new bootstrap.Modal(document.getElementById('confirmProjectionModal'));
+
+                // Remplir les informations
+                document.getElementById('confirmFilmTitle').textContent = selectedSeance.filmTitre;
+                document.getElementById('confirmFilmSelection').textContent = selectedSeance.selectionLibelle || '{{ "Non classé"|trans }}';
+
+                // Date formatée
+                const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                document.getElementById('confirmDate').textContent = start.toLocaleDateString('{{ app.request.locale }}', dateOptions);
+
+                // Salle
+                document.getElementById('confirmSalle').textContent = selectedSeance.salle;
+
+                // Horaires
+                const startTimeStr = start.toLocaleTimeString('{{ app.request.locale }}', { hour: '2-digit', minute: '2-digit' });
+                const endTimeStr = end.toLocaleTimeString('{{ app.request.locale }}', { hour: '2-digit', minute: '2-digit' });
+                document.getElementById('confirmStartTime').textContent = startTimeStr;
+                document.getElementById('confirmEndTime').textContent = endTimeStr;
+
+                // Durée formatée
+                document.getElementById('confirmDuration').textContent = formatDuration(selectedSeance.filmDuree);
+
+                // Afficher les conflits si présents
+                const conflictsZone = document.getElementById('confirmConflictsZone');
+                if (validationData.hasSameSelectionConflicts || validationData.hasSameSalleConflicts || validationData.hasOtherConflicts) {
+                    let conflictsHtml = '';
+
+                    if (validationData.hasSameSelectionConflicts) {
+                        conflictsHtml += `
+                            <div class="alert alert-danger mb-3" style="border-left: 4px solid #dc3545; border-radius: 0; animation: shake 0.5s;">
+                                <div class="d-flex align-items-start">
+                                    <i class="bi bi-exclamation-triangle-fill me-2" style="font-size: 1.5rem;"></i>
+                                    <div>
+                                        <strong class="d-block mb-1">{{ 'Conflit critique détecté !'|trans }}</strong>
+                                        <small>{{ 'Cette projection chevauche d\'autres projections de la même sélection'|trans }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    if (validationData.hasSameSalleConflicts) {
+                        conflictsHtml += `
+                            <div class="alert alert-danger mb-3" style="border-left: 4px solid #dc3545; border-radius: 0; animation: shake 0.5s;">
+                                <div class="d-flex align-items-start">
+                                    <i class="bi bi-exclamation-triangle-fill me-2" style="font-size: 1.5rem;"></i>
+                                    <div>
+                                        <strong class="d-block mb-1">{{ 'Conflit de salle détecté !'|trans }}</strong>
+                                        <small>{{ 'La salle est déjà occupée pour cette période'|trans }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    if (validationData.hasOtherConflicts && !validationData.hasSameSelectionConflicts && !validationData.hasSameSalleConflicts) {
+                        conflictsHtml += `
+                            <div class="alert alert-warning mb-3" style="border-left: 4px solid #fd7e14; border-radius: 0;">
+                                <div class="d-flex align-items-start">
+                                    <i class="bi bi-exclamation-circle-fill me-2" style="font-size: 1.5rem;"></i>
+                                    <div>
+                                        <strong class="d-block mb-1">{{ 'Attention'|trans }}</strong>
+                                        <small>{{ 'D\'autres projections ont lieu en même temps'|trans }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    conflictsZone.innerHTML = conflictsHtml;
+                    conflictsZone.style.display = 'block';
+                } else {
+                    conflictsZone.style.display = 'none';
+                }
+
+                // Stocker les données pour la confirmation
+                window.pendingProjection = {
+                    seanceId: selectedSeance.seanceId,
+                    start: start,
+                    end: end
+                };
+
+                // Afficher le modal
+                modal.show();
+            }
+
+            // Fonction pour créer une projection directement (sans modal si pas de conflit critique)
+            function createProjectionDirectly(seanceId, start, end) {
+                fetch('{{ path('app_planning_projection_create') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        seanceId: seanceId,
+                        start: start.toISOString(),
+                        end: end.toISOString()
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        allEvents.push(data.projection);
+                        removeGhostEvent();
+                        clearConflictHighlights();
+                        calendar.addEvent({
+                            id: data.projection.id,
+                            title: data.projection.title,
+                            start: data.projection.start,
+                            end: data.projection.end,
+                            extendedProps: data.projection.extendedProps
+                        });
+
+                        // Afficher un message de succès
+                        showSuccessToast('{{ "Projection créée avec succès !"|trans }}');
+
+                        // Désélectionner la séance après création
+                        clearSelection();
+                    } else {
+                        alert(data.error || '{{ "Erreur lors de la création"|trans }}');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('{{ "Erreur lors de la création"|trans }}');
+                });
+            }
+
+            // Gestionnaire pour le bouton de confirmation
+            if (confirmCreateBtn) {
+                confirmCreateBtn.addEventListener('click', function() {
+                    if (!pendingProjectionData) return;
+
+                    const { seanceId, start, end } = pendingProjectionData;
+
+                    fetch('{{ path('app_planning_projection_create') }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            seanceId: seanceId,
+                            start: start.toISOString(),
+                            end: end.toISOString()
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            allEvents.push(data.projection);
+                            removeGhostEvent();
+                            clearConflictHighlights();
+                            calendar.addEvent({
+                                id: data.projection.id,
+                                title: data.projection.title,
+                                start: data.projection.start,
+                                end: data.projection.end,
+                                extendedProps: data.projection.extendedProps
+                            });
+                            previewModal.hide();
+                            pendingProjectionData = null;
+
+                            // Afficher un message de succès
+                            showSuccessToast('{{ "Projection créée avec succès !"|trans }}');
+                        } else {
+                            alert(data.error || '{{ "Erreur lors de la création"|trans }}');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('{{ "Erreur lors de la création"|trans }}');
+                    });
+                });
+            }
+
+            // Cleanup lors de la fermeture du modal
+            if (previewModalEl) {
+                previewModalEl.addEventListener('hidden.bs.modal', function() {
+                    removeGhostEvent();
+                    clearConflictHighlights();
+                    pendingProjectionData = null;
+                });
+            }
+
+            // Fonction pour afficher un toast de succès
+            function showSuccessToast(message) {
+                const toast = document.createElement('div');
+                toast.className = 'position-fixed bottom-0 end-0 p-3';
+                toast.style.zIndex = '9999';
+                toast.innerHTML = `
+                    <div class="toast show" role="alert" style="background: rgba(43, 5, 10, 0.95); border: 1px solid var(--brand-gold);">
+                        <div class="toast-body d-flex align-items-center gap-2">
+                            <i class="bi bi-check-circle-fill" style="color: #28a745; font-size: 1.2rem;"></i>
+                            <span style="color: white;">${message}</span>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 3000);
+            }
+
+            // Toggle sidebar
+            if (toggleBtn && sidebar) {
+                toggleBtn.addEventListener('click', function() {
+                    if (sidebar.style.display === 'none') {
+                        sidebar.style.display = 'block';
+                        calendarContainer.classList.remove('col-12');
+                        calendarContainer.classList.add('col-lg-9', 'col-md-8');
+                        toggleBtn.innerHTML = '<i class="bi bi-x-lg me-1"></i>{{ "Fermer"|trans }}';
+                        toggleBtn.classList.add('active');
+                    } else {
+                        sidebar.style.display = 'none';
+                        calendarContainer.classList.remove('col-lg-9', 'col-md-8');
+                        calendarContainer.classList.add('col-12');
+                        toggleBtn.innerHTML = '<i class="bi bi-plus-lg me-1"></i>{{ "Projection"|trans }}';
+                        toggleBtn.classList.remove('active');
+                        clearSelection();
+                    }
+                    calendar.updateSize();
+                });
+            }
+
+            // Fonction pour sélectionner une séance
+            function selectSeance(el) {
+                console.log('Selecting seance:', el.dataset.filmTitre);
+
+                // Désélectionner l'ancienne
+                document.querySelectorAll('.seance-draggable.selected').forEach(s => s.classList.remove('selected'));
+
+                // Sélectionner la nouvelle
+                el.classList.add('selected');
+
+                selectedSeance = {
+                    seanceId: el.dataset.seanceId,
+                    filmTitre: el.dataset.filmTitre,
+                    filmDuree: parseInt(el.dataset.filmDuree) || 120,
+                    salle: el.dataset.salle,
+                    selectionId: el.dataset.selectionId,
+                    selectionLibelle: el.dataset.selectionLibelle
+                };
+
+                console.log('Selected seance data:', selectedSeance);
+
+                // Afficher le preview de sélection
+                if (selectedSeancePreview) {
+                    selectedSeancePreview.style.display = 'block';
+                    document.getElementById('selectedFilmTitre').textContent = selectedSeance.filmTitre;
+                    document.getElementById('selectedSalle').textContent = selectedSeance.salle;
+                    document.getElementById('selectedDuree').textContent = formatDuration(selectedSeance.filmDuree);
+                    document.getElementById('selectedSelection').textContent = selectedSeance.selectionLibelle || '{{ "Non classé"|trans }}';
+                }
+
+                // Rendre les slots cliquables
+                document.querySelectorAll('.fc-timegrid-slot').forEach(slot => {
+                    slot.classList.add('clickable-slot');
+                });
+            }
+
+            // Fonction pour effacer la sélection
+            function clearSelection() {
+                document.querySelectorAll('.seance-draggable.selected').forEach(s => s.classList.remove('selected'));
+                selectedSeance = null;
+                if (selectedSeancePreview) {
+                    selectedSeancePreview.style.display = 'none';
+                }
+                removeGhostEvent();
+
+                // Retirer la classe clickable des slots
+                document.querySelectorAll('.fc-timegrid-slot').forEach(slot => {
+                    slot.classList.remove('clickable-slot');
+                });
+            }
+
+            // Gérer le bouton pour effacer la sélection
+            if (clearSelectedBtn) {
+                clearSelectedBtn.addEventListener('click', clearSelection);
+            }
+
+            // Fonction pour créer un événement fantôme
+            function createGhostEvent(start, end, className = '') {
+                removeGhostEvent();
+                if (!selectedSeance && !draggedSeance) return;
+
+                const seance = selectedSeance || draggedSeance;
+                const dureeFormatee = formatDuration(seance.filmDuree || 120);
+                const endTime = end.toLocaleTimeString('{{ app.request.locale }}', { hour: '2-digit', minute: '2-digit' });
+
+                ghostEvent = calendar.addEvent({
+                    id: 'ghost-event',
+                    title: `${seance.filmTitre} (${dureeFormatee}) → ${endTime}`,
+                    start: start,
+                    end: end,
+                    className: 'ghost-event ' + className,
+                    editable: false,
+                    extendedProps: {
+                        isGhost: true,
+                        salle: seance.salle,
+                        selectionLibelle: seance.selectionLibelle
+                    }
+                });
+            }
+
+            // Fonction pour supprimer l'événement fantôme
+            function removeGhostEvent() {
+                if (ghostEvent) {
+                    ghostEvent.remove();
+                    ghostEvent = null;
+                }
+                const existing = calendar.getEventById('ghost-event');
+                if (existing) {
+                    existing.remove();
+                }
+            }
+
+            // Fonction pour filtrer les séances
+            function filterSeances() {
+                const searchQuery = seanceSearch ? seanceSearch.value.toLowerCase() : '';
+                const selectionFilter = seanceSelectionFilter ? seanceSelectionFilter.value : 'all';
+                let visibleCount = 0;
+
+                document.querySelectorAll('.seance-draggable').forEach(function(el) {
+                    const titre = el.dataset.filmTitre.toLowerCase();
+                    const salle = el.dataset.salle.toLowerCase();
+                    const selectionId = el.dataset.selectionId;
+                    const selectionLibelle = (el.dataset.selectionLibelle || '').toLowerCase();
+
+                    const matchesSearch = titre.includes(searchQuery) || salle.includes(searchQuery) || selectionLibelle.includes(searchQuery);
+                    const matchesSelection = selectionFilter === 'all' || selectionId === selectionFilter;
+
+                    if (matchesSearch && matchesSelection) {
+                        el.style.display = 'flex';
+                        visibleCount++;
+                    } else {
+                        el.style.display = 'none';
+                    }
+                });
+
+                if (seancesCountEl) {
+                    seancesCountEl.textContent = visibleCount;
+                }
+            }
+
+            // Search filter for seances
+            if (seanceSearch) {
+                seanceSearch.addEventListener('input', filterSeances);
+            }
+
+            // Selection filter for seances
+            if (seanceSelectionFilter) {
+                seanceSelectionFilter.addEventListener('change', filterSeances);
+            }
+
+            // Setup click selection for seances (PAS de drag & drop)
+            document.querySelectorAll('.seance-draggable').forEach(function(el) {
+                // Retirer l'attribut draggable
+                el.removeAttribute('draggable');
+
+                // Click to select
+                el.addEventListener('click', function() {
+                    selectSeance(el);
+                });
+
+                // Hover pour prévisualisation temporaire
+                el.addEventListener('mouseenter', function() {
+                    if (!selectedSeance) {
+                        // Activer temporairement cette séance pour la prévisualisation
+                        draggedSeance = {
+                            seanceId: el.dataset.seanceId,
+                            filmTitre: el.dataset.filmTitre,
+                            filmDuree: parseInt(el.dataset.filmDuree) || 120,
+                            salle: el.dataset.salle,
+                            selectionId: el.dataset.selectionId,
+                            selectionLibelle: el.dataset.selectionLibelle
+                        };
+                    }
+                });
+
+                el.addEventListener('mouseleave', function() {
+                    // Désactiver la prévisualisation temporaire si la séance n'est pas sélectionnée
+                    if (!selectedSeance) {
+                        draggedSeance = null;
+                        removeGhostEvent();
+                    }
+                });
+            });
+
+            // Filter events function
+            function filterEvents(events) {
+                if (currentFilter === 'all') {
+                    return events;
+                }
+                return events.filter(event =>
+                    event.extendedProps &&
+                    event.extendedProps.selectionId &&
+                    event.extendedProps.selectionId.toString() === currentFilter
+                );
+            }
+
+            // Load events
+            function loadEvents() {
+                return fetch('{{ path('app_planning_events') }}')
+                    .then(response => response.json())
+                    .then(data => {
+                        allEvents = data;
+                        eventsLoaded = true;
+                        return filterEvents(data);
+                    });
+            }
+
+            const calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'timeGridWeek',
+                locale: '{{ app.request.locale }}',
+                initialDate: '{{ dateDebut|date('Y-m-d') }}',
+                validRange: {
+                    start: '{{ dateDebut|date('Y-m-d') }}',
+                    end: '{{ dateFinPlusUn|date('Y-m-d') }}'
+                },
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                slotMinTime: '08:00:00',
+                slotMaxTime: '24:00:00',
+                allDaySlot: false,
+                height: 'auto',
+                expandRows: true,
+                slotDuration: '00:30:00',
+                slotLabelInterval: '01:00',
+                slotEventOverlap: false,
+                eventMaxStack: 4,
+                editable: false,
+                eventResizableFromStart: false,
+                eventDurationEditable: false,
+                eventStartEditable: false,
+                droppable: false,
+                selectable: false,
+                selectMirror: false,
+                unselectAuto: true,
+                events: function(fetchInfo, successCallback, failureCallback) {
+                    if (eventsLoaded) {
+                        successCallback(filterEvents(allEvents));
+                        return;
+                    }
+                    loadEvents()
+                        .then(filteredEvents => successCallback(filteredEvents))
+                        .catch(error => {
+                            console.error('Error fetching events:', error);
+                            failureCallback(error);
+                        });
+                },
+                datesSet: function(dateInfo) {
+                    // Cette fonction est appelée chaque fois que les dates changent (vue, navigation)
+                    // On en profite pour réattacher nos gestionnaires
+                    console.log('Calendar dates set, reattaching handlers...');
+                    setTimeout(() => {
+                        attachCalendarInteractions();
+                    }, 100);
+                },
+                eventClick: function(info) {
+                    // Si on est en mode édition, le clic sur le calendrier est géré ailleurs
+                    if (editMode) {
+                        return;
+                    }
+
+                    // Ignorer les clics sur le ghost event
+                    if (info.event.id === 'ghost-event' || info.event.extendedProps?.isGhost) {
+                        return;
+                    }
+
+                    if (!eventModal) return;
+                    info.jsEvent.preventDefault();
+                    info.jsEvent.stopPropagation();
+
+                    const event = info.event;
+                    const props = event.extendedProps;
+
+                    currentEventId = event.id;
+                    currentEventData = {
+                        id: event.id,
+                        title: event.title,
+                        start: event.start,
+                        end: event.end,
+                        salle: props.salle || 'TBA',
+                        selectionId: props.selectionId,
+                        selectionLibelle: props.selectionLibelle || '{{ "Non classé"|trans }}',
+                        realisateur: props.realisateur || '{{ "Non spécifié"|trans }}',
+                        synopsis: props.synopsis || ''
+                    };
+
+                    document.getElementById('eventModalLabel').textContent = event.title;
+
+                    const startTime = event.start.toLocaleTimeString('{{ app.request.locale }}', { hour: '2-digit', minute: '2-digit' });
+                    const endTime = event.end.toLocaleTimeString('{{ app.request.locale }}', { hour: '2-digit', minute: '2-digit' });
+                    document.getElementById('eventTime').textContent = startTime + ' - ' + endTime;
+
+                    document.getElementById('eventSalle').innerHTML = '<i class="bi bi-geo-alt me-1"></i>' + (props.salle || 'TBA');
+                    document.getElementById('eventSelection').textContent = props.selectionLibelle || '{{ "Non classé"|trans }}';
+                    document.getElementById('eventRealisateur').textContent = props.realisateur || '{{ "Non spécifié"|trans }}';
+                    document.getElementById('eventSynopsis').textContent = props.synopsis || '{{ "Aucun synopsis disponible."|trans }}';
+
+                    eventModal.show();
+                },
+                eventDidMount: function(info) {
+                    const selectionId = info.event.extendedProps.selectionId;
+                    if (selectionId) {
+                        info.el.setAttribute('data-selection-id', selectionId);
+                    }
+
+                    // Ajouter la sélection sous le titre du film avec un meilleur style
+                    const selectionLibelle = info.event.extendedProps.selectionLibelle;
+                    if (selectionLibelle && !info.event.extendedProps.isGhost) {
+                        const titleEl = info.el.querySelector('.fc-event-title');
+                        if (titleEl && !titleEl.querySelector('.fc-event-selection')) {
+                            const selectionSpan = document.createElement('div');
+                            selectionSpan.className = 'fc-event-selection';
+                            selectionSpan.innerHTML = `<i class="bi bi-collection-fill me-1"></i>${selectionLibelle}`;
+                            titleEl.appendChild(selectionSpan);
+                        }
+                    }
+
+                    // Ajouter l'icône de salle si disponible
+                    const salle = info.event.extendedProps.salle;
+                    if (salle && !info.event.extendedProps.isGhost) {
+                        const titleEl = info.el.querySelector('.fc-event-title');
+                        if (titleEl && !titleEl.querySelector('.fc-event-salle')) {
+                            const salleSpan = document.createElement('div');
+                            salleSpan.className = 'fc-event-salle';
+                            salleSpan.style.cssText = 'font-size: 0.65rem; opacity: 0.6; font-weight: 400; margin-top: 2px;';
+                            salleSpan.innerHTML = `<i class="bi bi-door-open me-1"></i>${salle}`;
+                            titleEl.appendChild(salleSpan);
+                        }
+                    }
+                }
+            });
+
+            // Delete projection handler
+            if (deleteBtn) {
+                deleteBtn.addEventListener('click', function() {
+                    if (!currentEventId) return;
+
+                    if (!confirm('{{ "Êtes-vous sûr de vouloir supprimer cette projection ?"|trans }}')) return;
+
+                    fetch('{{ path('app_planning_projection_delete', {id: '__ID__'}) }}'.replace('__ID__', currentEventId), {
+                        method: 'DELETE',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            const event = calendar.getEventById(currentEventId);
+                            if (event) {
+                                event.remove();
+                            }
+                            allEvents = allEvents.filter(e => e.id !== currentEventId);
+                            eventModal.hide();
+                        } else {
+                            alert(data.error || '{{ "Erreur lors de la suppression"|trans }}');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('{{ "Erreur lors de la suppression"|trans }}');
+                    });
+                });
+            }
+
+            // Edit projection handler - Ouvrir le modal de modification
+            if (editBtn) {
+                editBtn.addEventListener('click', function() {
+                    if (!currentEventId || !currentEventData) return;
+
+                    // Fermer le modal d'information
+                    eventModal.hide();
+
+                    // Remplir le modal de modification
+                    document.getElementById('editFilmTitle').textContent = currentEventData.title;
+                    document.getElementById('editFilmSelection').textContent = currentEventData.selectionLibelle;
+                    document.getElementById('editFilmSalle').innerHTML = '<i class="bi bi-door-open me-1"></i>' + currentEventData.salle;
+
+                    // Horaire actuel
+                    const startTime = currentEventData.start.toLocaleTimeString('{{ app.request.locale }}', { hour: '2-digit', minute: '2-digit' });
+                    const endTime = currentEventData.end.toLocaleTimeString('{{ app.request.locale }}', { hour: '2-digit', minute: '2-digit' });
+                    const dateOptions = { weekday: 'long', day: 'numeric', month: 'long' };
+                    document.getElementById('editCurrentTime').textContent = startTime + ' - ' + endTime;
+                    document.getElementById('editCurrentDate').textContent = currentEventData.start.toLocaleDateString('{{ app.request.locale }}', dateOptions);
+
+                    // Reset du nouvel horaire
+                    document.getElementById('editNewTime').textContent = '{{ "Non défini"|trans }}';
+                    document.getElementById('editNewDate').textContent = '';
+                    document.getElementById('editConflictsZone').style.display = 'none';
+                    document.getElementById('confirmEditProjectionBtn').disabled = true;
+
+                    // Reset des données d'édition
+                    pendingEditData = null;
+
+                    // Ouvrir le modal de modification
+                    editProjectionModal.show();
+                });
+            }
+
+            // Gestionnaire pour le bouton "Choisir nouvel horaire"
+            const startEditModeBtn = document.getElementById('startEditModeBtn');
+            if (startEditModeBtn) {
+                startEditModeBtn.addEventListener('click', function() {
+                    // Fermer le modal
+                    editProjectionModal.hide();
+
+                    // Activer le mode édition
+                    editMode = true;
+
+                    // Calculer la durée du film à partir de l'événement actuel
+                    const duration = (currentEventData.end - currentEventData.start) / 60000; // en minutes
+
+                    // Créer un "seance" fictif pour la prévisualisation
+                    selectedSeance = {
+                        seanceId: null, // Pas de seance, c'est une modification
+                        filmTitre: currentEventData.title,
+                        filmDuree: duration,
+                        salle: currentEventData.salle,
+                        selectionId: currentEventData.selectionId,
+                        selectionLibelle: currentEventData.selectionLibelle,
+                        isEdit: true,
+                        projectionId: currentEventId
+                    };
+
+                    // Afficher un toast d'info
+                    showEditModeToast();
+
+                    // Réattacher les interactions
+                    attachCalendarInteractions();
+                });
+            }
+
+            // Fonction pour afficher un toast en mode édition
+            function showEditModeToast() {
+                const toast = document.createElement('div');
+                toast.id = 'editModeToast';
+                toast.className = 'position-fixed top-0 start-50 translate-middle-x p-3';
+                toast.style.zIndex = '9999';
+                toast.style.marginTop = '20px';
+                toast.innerHTML = `
+                    <div class="toast show" role="alert" style="background: rgba(43, 5, 10, 0.98); border: 2px solid var(--brand-gold); min-width: 400px;">
+                        <div class="toast-body d-flex align-items-center justify-content-between gap-3 py-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-pencil-square" style="color: var(--brand-gold); font-size: 1.5rem;"></i>
+                                <div>
+                                    <strong style="color: var(--brand-gold);">{{ 'Mode modification'|trans }}</strong>
+                                    <p class="mb-0 small text-white-50">{{ 'Cliquez sur le calendrier pour placer la projection'|trans }}</p>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-danger" id="cancelEditMode">
+                                <i class="bi bi-x-lg"></i> {{ 'Annuler'|trans }}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(toast);
+
+                // Gestionnaire pour annuler le mode édition
+                document.getElementById('cancelEditMode').addEventListener('click', cancelEditMode);
+            }
+
+            // Fonction pour annuler le mode édition
+            function cancelEditMode() {
+                editMode = false;
+                selectedSeance = null;
+                pendingEditData = null;
+                removeGhostEvent();
+
+                // Supprimer le toast
+                const toast = document.getElementById('editModeToast');
+                if (toast) toast.remove();
+            }
+
+            // Gestionnaire pour le bouton de confirmation de modification
+            const confirmEditProjectionBtn = document.getElementById('confirmEditProjectionBtn');
+            if (confirmEditProjectionBtn) {
+                confirmEditProjectionBtn.addEventListener('click', function() {
+                    if (!pendingEditData || !currentEventId) return;
+
+                    fetch('{{ path('app_planning_projection_move', {id: '__ID__'}) }}'.replace('__ID__', currentEventId), {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            start: pendingEditData.start.toISOString(),
+                            end: pendingEditData.end.toISOString()
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Mettre à jour l'événement dans le calendrier
+                            const event = calendar.getEventById(currentEventId);
+                            if (event) {
+                                event.setStart(pendingEditData.start);
+                                event.setEnd(pendingEditData.end);
+                            }
+
+                            // Mettre à jour dans allEvents
+                            const eventIndex = allEvents.findIndex(e => e.id == currentEventId);
+                            if (eventIndex !== -1) {
+                                allEvents[eventIndex].start = pendingEditData.start.toISOString().replace('.000Z', '');
+                                allEvents[eventIndex].end = pendingEditData.end.toISOString().replace('.000Z', '');
+                            }
+
+                            editProjectionModal.hide();
+                            removeGhostEvent();
+
+                            // Reset
+                            pendingEditData = null;
+
+                            showSuccessToast('{{ "Projection modifiée avec succès !"|trans }}');
+                        } else {
+                            alert(data.error || '{{ "Erreur lors de la modification"|trans }}');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('{{ "Erreur lors de la modification"|trans }}');
+                    });
+                });
+            }
+
+            // Nettoyage après fermeture du modal d'édition
+            if (editProjectionModalEl) {
+                editProjectionModalEl.addEventListener('hidden.bs.modal', function() {
+                    removeGhostEvent();
+                    pendingEditData = null;
+
+                    // Forcer le nettoyage
+                    document.body.classList.remove('modal-open');
+                    document.body.style.paddingRight = '';
+                    document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+                });
+            }
+
+            // Gestionnaire pour le bouton de confirmation du modal de projection
+            const confirmCreateProjectionBtn = document.getElementById('confirmCreateProjectionBtn');
+            if (confirmCreateProjectionBtn) {
+                confirmCreateProjectionBtn.addEventListener('click', function() {
+                    if (window.pendingProjection) {
+                        const { seanceId, start, end } = window.pendingProjection;
+
+                        // Fermer le modal
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('confirmProjectionModal'));
+                        if (modal) {
+                            modal.hide();
+                        }
+
+                        // Creer la projection uniquement apres confirmation explicite
+                        createProjectionDirectly(seanceId, start, end);
+
+                        // Nettoyer
+                        window.pendingProjection = null;
+                    }
+                });
+            }
+
+            // Nettoyage apres fermeture du modal de confirmation
+            if (confirmProjectionModalEl) {
+                confirmProjectionModalEl.addEventListener('hidden.bs.modal', function() {
+                    // Ne rien creer tant que l'utilisateur n'a pas confirme
+                    window.pendingProjection = null;
+
+                    // Forcer la remise a zero du backdrop/etat modal pour restaurer la luminosite
+                    document.body.classList.remove('modal-open');
+                    document.body.style.paddingRight = '';
+                    document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+                });
+            }
+
+            calendar.render();
+
+            // Fonction globale pour attacher toutes les interactions au calendrier
+            function attachCalendarInteractions() {
+                setupCalendarHoverPreview();
+                setupCalendarClickHandlers();
+            }
+
+            // Attacher les interactions après le premier rendu
+            setTimeout(() => {
+                attachCalendarInteractions();
+            }, 500);
+
+            // Fonction pour configurer la prévisualisation au survol
+            function setupCalendarHoverPreview() {
+                let lastHoveredSlot = null;
+                let lastCalculatedStart = null;
+
+                console.log('Setting up calendar hover preview...');
+
+                // Cibler la zone globale du calendrier pour éviter les problèmes de détection
+                const timeGridBody = calendarEl.querySelector('.fc-timegrid-body');
+
+                if (!timeGridBody) {
+                    console.warn('TimeGrid body not found');
+                    return;
+                }
+
+                console.log('TimeGrid body found, attaching hover handler');
+
+                // Fonction pour calculer la date/heure à partir des coordonnées
+                const calculateDateFromPosition = (e) => {
+                    // Obtenir toutes les colonnes de temps
+                    const timeCols = calendarEl.querySelectorAll('.fc-timegrid-col:not(.fc-timegrid-axis)');
+                    if (!timeCols || timeCols.length === 0) return null;
+
+                    // Trouver quelle colonne correspond à la position X de la souris
+                    let targetCol = null;
+                    const mouseX = e.clientX;
+
+                    for (const col of timeCols) {
+                        const rect = col.getBoundingClientRect();
+                        if (mouseX >= rect.left && mouseX <= rect.right) {
+                            targetCol = col;
+                            break;
+                        }
+                    }
+
+                    if (!targetCol) {
+                        return null;
+                    }
+
+                    // Obtenir la date de la colonne
+                    const dateAttr = targetCol.getAttribute('data-date');
+                    if (!dateAttr) return null;
+
+                    // Calculer l'heure basée sur la position Y
+                    const rect = targetCol.getBoundingClientRect();
+                    const y = e.clientY - rect.top;
+                    const totalHeight = rect.height;
+
+                    // Vérifier que Y est dans la zone valide
+                    if (y < 0 || y > totalHeight) return null;
+
+                    // Calculer les heures (8h à 24h = 16 heures)
+                    const minHour = 8;
+                    const maxHour = 24;
+                    const totalHours = maxHour - minHour;
+
+                    const percentY = Math.max(0, Math.min(1, y / totalHeight));
+                    const hourDecimal = minHour + (percentY * totalHours);
+
+                    // Arrondir à 30 minutes
+                    const hour = Math.floor(hourDecimal);
+                    const minute = Math.floor((hourDecimal - hour) * 60);
+                    const roundedMinute = Math.floor(minute / 30) * 30;
+
+                    // Créer la date
+                    const start = new Date(dateAttr + 'T' + hour.toString().padStart(2, '0') + ':' + roundedMinute.toString().padStart(2, '0') + ':00');
+                    return start;
+                };
+
+                timeGridBody.addEventListener('mousemove', (e) => {
+                    if (!selectedSeance && !draggedSeance) {
+                        return;
+                    }
+
+                    // Vérifier que le sidebar est ouvert (sauf en mode édition)
+                    if (!editMode && sidebar && sidebar.style.display === 'none') {
+                        return;
+                    }
+
+                    const seance = selectedSeance || draggedSeance;
+                    if (!seance) return;
+
+                    const start = calculateDateFromPosition(e);
+                    if (!start) return; // Silencieusement ignorer si on ne peut pas calculer
+
+                    const slotKey = start.toISOString();
+
+                    // Log pour déboguer
+                    if (lastHoveredSlot && lastHoveredSlot !== slotKey) {
+                        console.log('Slot change detected:', {
+                            from: lastHoveredSlot,
+                            to: slotKey
+                        });
+                    }
+
+                    // NE METTRE À JOUR QUE SI LE CRÉNEAU A CHANGÉ
+                    if (lastHoveredSlot === slotKey) {
+                        return; // On ignore si c'est le même créneau
+                    }
+
+                    lastHoveredSlot = slotKey;
+                    lastCalculatedStart = start;
+
+                    const duree = seance.filmDuree || 120;
+                    const end = new Date(start.getTime() + duree * 60000);
+
+                    console.log('Hover detected (slot changed):', {
+                        start: start.toISOString(),
+                        end: end.toISOString(),
+                        film: seance.filmTitre
+                    });
+
+                    // Mise à jour immédiate sans délai pour une meilleure réactivité
+                    validateAndShowGhost(start, end, seance);
+                });
+
+                timeGridBody.addEventListener('mouseleave', () => {
+                    lastHoveredSlot = null;
+                    lastCalculatedStart = null;
+                    if (!selectedSeance) {
+                        removeGhostEvent();
+                    }
+                });
+
+                console.log('Hover handlers attached successfully');
+            }
+
+            // Fonction pour configurer les gestionnaires de clic sur le calendrier
+            function setupCalendarClickHandlers() {
+                console.log('Setting up calendar click handlers...');
+
+                const timeGridBody = calendarEl.querySelector('.fc-timegrid-body');
+
+                if (!timeGridBody) {
+                    console.warn('TimeGrid body not found for click');
+                    return;
+                }
+
+                console.log('TimeGrid body found for click');
+
+                // Fonction pour calculer la date/heure à partir des coordonnées
+                const calculateDateFromPosition = (e) => {
+                    // Obtenir toutes les colonnes de temps
+                    const timeCols = calendarEl.querySelectorAll('.fc-timegrid-col:not(.fc-timegrid-axis)');
+                    if (!timeCols || timeCols.length === 0) return null;
+
+                    // Trouver quelle colonne correspond à la position X de la souris
+                    let targetCol = null;
+                    const mouseX = e.clientX;
+
+                    for (const col of timeCols) {
+                        const rect = col.getBoundingClientRect();
+                        if (mouseX >= rect.left && mouseX <= rect.right) {
+                            targetCol = col;
+                            break;
+                        }
+                    }
+
+                    if (!targetCol) {
+                        return null;
+                    }
+
+                    // Obtenir la date de la colonne
+                    const dateAttr = targetCol.getAttribute('data-date');
+                    if (!dateAttr) return null;
+
+                    // Calculer l'heure basée sur la position Y
+                    const rect = targetCol.getBoundingClientRect();
+                    const y = e.clientY - rect.top;
+                    const totalHeight = rect.height;
+
+                    // Vérifier que Y est dans la zone valide
+                    if (y < 0 || y > totalHeight) return null;
+
+                    // Calculer les heures (8h à 24h = 16 heures)
+                    const minHour = 8;
+                    const maxHour = 24;
+                    const totalHours = maxHour - minHour;
+
+                    const percentY = Math.max(0, Math.min(1, y / totalHeight));
+                    const hourDecimal = minHour + (percentY * totalHours);
+
+                    // Arrondir à 30 minutes
+                    const hour = Math.floor(hourDecimal);
+                    const minute = Math.floor((hourDecimal - hour) * 60);
+                    const roundedMinute = Math.floor(minute / 30) * 30;
+
+                    // Créer la date
+                    const start = new Date(dateAttr + 'T' + hour.toString().padStart(2, '0') + ':' + roundedMinute.toString().padStart(2, '0') + ':00');
+                    return start;
+                };
+
+                timeGridBody.addEventListener('click', (e) => {
+                    // Mode édition - Gestion spéciale
+                    if (editMode && selectedSeance && selectedSeance.isEdit) {
+                        const start = calculateDateFromPosition(e);
+                        if (!start) {
+                            console.log('Could not calculate date from click position');
+                            return;
+                        }
+
+                        const duree = selectedSeance.filmDuree || 120;
+                        const end = new Date(start.getTime() + duree * 60000);
+
+                        console.log('Edit mode click:', {
+                            start: start.toISOString(),
+                            end: end.toISOString(),
+                            projection: selectedSeance.projectionId
+                        });
+
+                        // Supprimer le toast du mode édition
+                        const toast = document.getElementById('editModeToast');
+                        if (toast) toast.remove();
+
+                        // Désactiver le mode édition
+                        editMode = false;
+
+                        // Stocker les données pour la confirmation
+                        pendingEditData = {
+                            start: start,
+                            end: end
+                        };
+
+                        // Mettre à jour le modal de modification
+                        const startTime = start.toLocaleTimeString('{{ app.request.locale }}', { hour: '2-digit', minute: '2-digit' });
+                        const endTime = end.toLocaleTimeString('{{ app.request.locale }}', { hour: '2-digit', minute: '2-digit' });
+                        const dateOptions = { weekday: 'long', day: 'numeric', month: 'long' };
+
+                        document.getElementById('editNewTime').textContent = startTime + ' - ' + endTime;
+                        document.getElementById('editNewDate').textContent = start.toLocaleDateString('{{ app.request.locale }}', dateOptions);
+
+                        // Vérifier les conflits côté client (exclure la projection actuelle)
+                        const events = calendar.getEvents();
+                        let hasConflict = false;
+                        let hasSameSelectionConflict = false;
+
+                        for (const event of events) {
+                            if (event.id === 'ghost-event' || event.extendedProps?.isGhost) continue;
+                            if (event.id == currentEventId) continue; // Exclure la projection actuelle
+
+                            const eventStart = event.start;
+                            const eventEnd = event.end;
+
+                            if (eventStart < end && eventEnd > start) {
+                                hasConflict = true;
+                                if (selectedSeance.selectionId && event.extendedProps.selectionId &&
+                                    selectedSeance.selectionId.toString() === event.extendedProps.selectionId.toString()) {
+                                    hasSameSelectionConflict = true;
+                                    break;
+                                }
+                            }
+                        }
+
+                        // Afficher les conflits
+                        const conflictsZone = document.getElementById('editConflictsZone');
+                        if (hasConflict) {
+                            let html = '';
+                            if (hasSameSelectionConflict) {
+                                html += `<div class="alert alert-danger mb-2" style="border-left: 4px solid #dc3545; border-radius: 0;">
+                                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                    <strong>{{ 'Conflit avec la même sélection !'|trans }}</strong>
+                                </div>`;
+                            } else {
+                                html += `<div class="alert alert-warning mb-2" style="border-left: 4px solid #fd7e14; border-radius: 0;">
+                                    <i class="bi bi-exclamation-circle me-2"></i>
+                                    {{ 'Attention : d\'autres projections ont lieu en même temps'|trans }}
+                                </div>`;
+                            }
+                            conflictsZone.innerHTML = html;
+                            conflictsZone.style.display = 'block';
+                        } else {
+                            conflictsZone.style.display = 'none';
+                        }
+
+                        // Activer le bouton de confirmation
+                        document.getElementById('confirmEditProjectionBtn').disabled = false;
+
+                        // Réinitialiser selectedSeance pour ne plus avoir le mode preview
+                        selectedSeance = null;
+
+                        // Réouvrir le modal de modification
+                        editProjectionModal.show();
+
+                        return;
+                    }
+
+                    // Mode création normale
+                    if (!selectedSeance) {
+                        console.log('No seance selected, click ignored');
+                        return;
+                    }
+
+                    // Vérifier que le sidebar est ouvert
+                    if (!sidebar || sidebar.style.display === 'none') {
+                        console.log('Sidebar closed, click ignored');
+                        return;
+                    }
+
+                    const start = calculateDateFromPosition(e);
+
+                    if (!start) {
+                        console.log('Could not calculate date from click position');
+                        return;
+                    }
+
+                    const duree = selectedSeance.filmDuree || 120;
+                    const end = new Date(start.getTime() + duree * 60000);
+
+                    console.log('Click detected:', {
+                        start: start.toISOString(),
+                        end: end.toISOString(),
+                        seance: selectedSeance.filmTitre
+                    });
+
+                    // Valider et créer
+                    fetch('{{ path('app_planning_projection_validate') }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            seanceId: selectedSeance.seanceId,
+                            start: start.toISOString(),
+                            end: end.toISOString()
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Toujours afficher le modal de confirmation
+                            showConfirmProjectionModal(data, start, end);
+                        } else {
+                            alert(data.error || '{{ "Erreur lors de la validation"|trans }}');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('{{ "Erreur lors de la validation"|trans }}');
+                    });
+                });
+
+                console.log('Calendar click handlers installed');
+            }
+
+            // Fonction pour obtenir la date/heure d'un slot
+            function getSlotDateTime(slotEl) {
+                // Pour les slots de timeGrid
+                const timeSlot = slotEl.closest('.fc-timegrid-slot');
+                if (timeSlot) {
+                    const dataTime = timeSlot.getAttribute('data-time');
+                    if (dataTime) {
+                        // Trouver la colonne (jour) en remontant
+                        let currentEl = timeSlot;
+                        while (currentEl && !currentEl.classList.contains('fc-timegrid-col')) {
+                            currentEl = currentEl.parentElement;
+                        }
+
+                        if (currentEl && currentEl.classList.contains('fc-timegrid-col')) {
+                            const dataDate = currentEl.getAttribute('data-date');
+                            if (dataDate) {
+                                return {
+                                    start: new Date(dataDate + 'T' + dataTime)
+                                };
+                            }
+                        }
+                    }
+                }
+
+                return null;
+            }
+
+            // Fonction pour valider et afficher le ghost
+            function validateAndShowGhost(start, end, seance) {
+                // Vérifier rapidement les conflits côté client
+                const events = calendar.getEvents();
+                let hasConflict = false;
+                let hasSameSelectionConflict = false;
+                let hasSameSalleConflict = false;
+
+                for (const event of events) {
+                    if (event.id === 'ghost-event' || event.extendedProps.isGhost) continue;
+
+                    const eventStart = event.start;
+                    const eventEnd = event.end;
+
+                    // Vérifier le chevauchement
+                    if (eventStart < end && eventEnd > start) {
+                        hasConflict = true;
+
+                        // Vérifier si c'est la même sélection
+                        if (seance.selectionId && event.extendedProps.selectionId &&
+                            seance.selectionId === event.extendedProps.selectionId.toString()) {
+                            hasSameSelectionConflict = true;
+                            break;
+                        }
+
+                        // Vérifier si c'est la même salle
+                        if (seance.salle && event.extendedProps.salle &&
+                            seance.salle === event.extendedProps.salle) {
+                            hasSameSalleConflict = true;
+                            break;
+                        }
+                    }
+                }
+
+                // Déterminer la classe du ghost
+                let ghostClass = '';
+                if (hasSameSelectionConflict || hasSameSalleConflict) {
+                    ghostClass = 'ghost-event-conflict';
+                } else if (hasConflict) {
+                    ghostClass = 'ghost-event-warning';
+                }
+
+                // Créer le ghost avec la durée formatée dans le titre
+                removeGhostEvent();
+                if (!seance) return;
+
+                const dureeFormatee = formatDuration(seance.filmDuree || 120);
+                const endTime = end.toLocaleTimeString('{{ app.request.locale }}', { hour: '2-digit', minute: '2-digit' });
+
+                ghostEvent = calendar.addEvent({
+                    id: 'ghost-event',
+                    title: `${seance.filmTitre} (${dureeFormatee}) → ${endTime}`,
+                    start: start,
+                    end: end,
+                    className: 'ghost-event ' + ghostClass,
+                    editable: false,
+                    extendedProps: {
+                        isGhost: true,
+                        salle: seance.salle,
+                        selectionLibelle: seance.selectionLibelle
+                    }
+                });
+            }
+
+            // Cleanup on page exit
+            document.addEventListener('turbo:before-cache', function() {
+                calendarEl.dataset.initialized = 'false';
+                calendar.destroy();
+                if (eventModal) eventModal.hide();
+            }, { once: true });
+        });
+    </script>
+{% endblock %}

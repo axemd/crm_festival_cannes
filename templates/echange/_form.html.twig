@@ -1,0 +1,42 @@
+<div class="form-container animate-fade-in text-white" 
+     {% if form.recipient_type is defined %}data-controller="recipient-filter"{% endif %}>
+    {{ form_start(form, {'attr': {'class': 'needs-validation'}}) }}
+        <div class="row">
+            {% if form.recipient_type is defined %}
+            <div class="col-12 mb-4">
+                {{ form_row(form.recipient_type, {
+                    'label_attr': {'class': 'form-label'},
+                    'attr': {
+                        'class': 'form-select recipient-type-selector',
+                        'data-recipient-filter-target': 'type',
+                        'data-action': 'change->recipient-filter#filter'
+                    }
+                }) }}
+            </div>
+            {% endif %}
+
+            <div class="col-12 mb-4">
+                {{ form_row(form.destinataire, {
+                    'label_attr': {'class': 'form-label'},
+                    'attr': {
+                        'class': 'form-select recipient-selector',
+                        'data-recipient-filter-target': 'recipient'
+                    }
+                }) }}
+            </div>
+
+            <div class="col-12 mb-4">
+                {{ form_row(form.contenu, {
+                    'label_attr': {'class': 'form-label'},
+                    'attr': {'class': 'form-control', 'rows': 8, 'placeholder': 'Votre message...'}
+                }) }}
+            </div>
+        </div>
+
+        <div class="border-top border-secondary border-opacity-25 text-center mt-5 pt-4">
+            <button class="btn btn-gold px-5 py-3" style="min-width: 300px;">
+                {{ button_label|default('Enregistrer') }}
+            </button>
+        </div>
+    {{ form_end(form) }}
+</div>

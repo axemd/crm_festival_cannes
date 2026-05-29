@@ -1,0 +1,49 @@
+{{ form_start(form, {'attr': {'class': 'film-form'}}) }}
+    <div class="mb-4">
+        {{ form_label(form.titre, 'Titre'|trans, {'label_attr': {'class': 'form-label text-uppercase text-white-50', 'style': 'letter-spacing: 1px; font-size: 0.85rem;'}}) }}
+        {{ form_widget(form.titre, {'attr': {'class': 'form-control bg-dark text-white border-secondary', 'style': 'border-radius: 0;', 'placeholder': 'Titre du film'}}) }}
+        {{ form_errors(form.titre) }}
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            {{ form_label(form.anneeProduction, 'Année de production'|trans, {'label_attr': {'class': 'form-label text-uppercase text-white-50', 'style': 'letter-spacing: 1px; font-size: 0.85rem;'}}) }}
+            {{ form_widget(form.anneeProduction, {'attr': {'class': 'form-control bg-dark text-white border-secondary', 'style': 'border-radius: 0;', 'placeholder': 'Ex: 2024'}}) }}
+            {{ form_errors(form.anneeProduction) }}
+        </div>
+        <div class="col-md-6 mb-4">
+            {{ form_label(form.anneeSortie, 'Année de sortie'|trans, {'label_attr': {'class': 'form-label text-uppercase text-white-50', 'style': 'letter-spacing: 1px; font-size: 0.85rem;'}}) }}
+            {{ form_widget(form.anneeSortie, {'attr': {'class': 'form-control bg-dark text-white border-secondary', 'style': 'border-radius: 0;', 'placeholder': 'Ex: 2024'}}) }}
+            {{ form_errors(form.anneeSortie) }}
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            {{ form_label(form.duree, 'Durée (minutes)'|trans, {'label_attr': {'class': 'form-label text-uppercase text-white-50', 'style': 'letter-spacing: 1px; font-size: 0.85rem;'}}) }}
+            {{ form_widget(form.duree, {'attr': {'class': 'form-control bg-dark text-white border-secondary', 'style': 'border-radius: 0;', 'placeholder': 'Ex: 120'}}) }}
+            {{ form_errors(form.duree) }}
+        </div>
+        <div class="col-md-6 mb-4">
+            {{ form_label(form.selection, 'Sélection'|trans, {'label_attr': {'class': 'form-label text-uppercase text-white-50', 'style': 'letter-spacing: 1px; font-size: 0.85rem;'}}) }}
+            {{ form_widget(form.selection, {'attr': {'class': 'form-select bg-dark text-white border-secondary', 'style': 'border-radius: 0;'}}) }}
+            {{ form_errors(form.selection) }}
+        </div>
+    </div>
+
+    <div class="mb-4">
+        {{ form_label(form.realisateur, 'Réalisateur'|trans, {'label_attr': {'class': 'form-label text-uppercase text-white-50', 'style': 'letter-spacing: 1px; font-size: 0.85rem;'}}) }}
+        {{ form_widget(form.realisateur, {'attr': {'class': 'form-select bg-dark text-white border-secondary', 'style': 'border-radius: 0;'}}) }}
+        {{ form_errors(form.realisateur) }}
+    </div>
+
+    <div class="mb-4">
+        {{ form_label(form.synopsis, 'Synopsis'|trans, {'label_attr': {'class': 'form-label text-uppercase text-white-50', 'style': 'letter-spacing: 1px; font-size: 0.85rem;'}}) }}
+        {{ form_widget(form.synopsis, {'attr': {'class': 'form-control bg-dark text-white border-secondary', 'style': 'border-radius: 0;', 'rows': 5, 'placeholder': 'Résumé du film...'}}) }}
+        {{ form_errors(form.synopsis) }}
+    </div>
+
+    <button class="btn text-uppercase mt-3" style="letter-spacing: 2px; border-radius: 0; background: var(--brand-gold); border-color: var(--brand-gold); color: var(--brand-dark);">
+        <i class="bi bi-check-lg me-2"></i>{{ button_label|default('Enregistrer'|trans) }}
+    </button>
+{{ form_end(form) }}
